@@ -222,7 +222,30 @@ export function TextDetails({ module, assessed }: { module: TextModuleResult; as
         )}
       </Block>
 
-      <SimilarityBlock title="Metin benzerliği" matches={data.closestMatch ? [data.closestMatch] : []} emptyText="Metin, bilinen sayfalarla belirgin bir benzerlik göstermiyor." />
+      {data.metrics && (
+        <Block title="Metin özellikleri">
+          <Facts items={[
+            { label: 'Karakter sayısı', value: formatNumber(data.metrics.characterCount) },
+            { label: 'Kelime sayısı', value: formatNumber(data.metrics.wordCount) },
+            { label: 'Bildirilen dil', value: data.languageSource === 'html_lang' ? `${data.language} (HTML lang)` : 'Sayfa dil bildirmedi' },
+            { label: 'Ünlem sayısı', value: formatNumber(data.metrics.exclamationCount) },
+          ]} />
+        </Block>
+      )}
+      {data.embedding && (
+        <Block title="Anlamsal metin vektörü">
+          <Facts items={[
+            { label: 'Model', value: data.embedding.modelId },
+            { label: 'Boyut', value: `${data.embedding.dimensions}` },
+            { label: 'İşlenen parça', value: `${data.embedding.chunkCount}` },
+            { label: 'İşlenen token', value: `${data.embedding.processedTokenCount}` },
+          ]} />
+          {data.embedding.truncated && <p className="mt-3 text-[14px] text-ink-muted">Uzun metnin yalnızca bir bölümü modellendi. İstatistikler kaydedilen metnin tamamına aittir.</p>}
+        </Block>
+      )}
+      {data.embeddingError && <Block title="Anlamsal vektör durumu"><p className="text-[15px] text-ink-muted">{data.embeddingError}</p></Block>}
+      <SimilarityBlock title="Metin benzerliği" matches={data.closestMatch ? [data.closestMatch] : []}
+        emptyText={data.reference?.status === 'unavailable' ? 'Referans metin deposu henüz yapılandırılmadı; metin benzerliği hesaplanmadı.' : 'Metin, bilinen sayfalarla belirgin bir benzerlik göstermiyor.'} />
 
       <Block title="Bulgular">
         <FindingList findings={module.findings} />
@@ -260,7 +283,7 @@ export function HtmlDetails({ module, assessed }: { module: HtmlModuleResult; as
                         <Flag aria-hidden className="size-4" /> Dikkat
                       </span>
                     ) : (
-                      <span className="text-[13px] font-semibold text-ink-muted">Olağan</span>
+                      <span className="text-[13px] font-semibold text-ink-muted">Gözlem</span>
                     )}
                   </td>
                 </tr>
@@ -270,7 +293,17 @@ export function HtmlDetails({ module, assessed }: { module: HtmlModuleResult; as
         </div>
       </Block>
 
-      <SimilarityBlock title="Yapısal benzerlik" matches={data.closestMatch ? [data.closestMatch] : []} emptyText="HTML yapısı, bilinen sayfalarla belirgin bir benzerlik göstermiyor." />
+      {data.structure && (
+        <Block title="DOM yapısı">
+          <Facts items={[
+            { label: 'Saklanan düğüm', value: formatNumber(data.structure.storedNodeCount) },
+            { label: 'Yapı kapsamı', value: data.structure.truncated ? 'Sınırlandırılmış yapı' : 'İncelenen yapının tamamı' },
+          ]} />
+          <p className="mt-3 text-[14px] text-ink-muted">Etiket ağacı karşılaştırma için kaydedildi. Form ve bağlantı gözlemleri JavaScript ile yapılan tüm gönderimleri kapsamaz.</p>
+        </Block>
+      )}
+      <SimilarityBlock title="Yapısal benzerlik" matches={data.closestMatch ? [data.closestMatch] : []}
+        emptyText={data.reference?.status === 'unavailable' ? 'Referans DOM deposu henüz yapılandırılmadı; yapısal benzerlik hesaplanmadı.' : 'HTML yapısı, bilinen sayfalarla belirgin bir benzerlik göstermiyor.'} />
 
       <Block title="Bulgular">
         <FindingList findings={module.findings} />

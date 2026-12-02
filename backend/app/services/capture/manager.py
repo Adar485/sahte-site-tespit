@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.db.base import utcnow
 from app.models import Analysis, AnalysisStatus, CaptureStatus, PageCapture
 from app.services.visual_inspection import VisualInspection
+from app.services.content_result import ContentInspection
 from app.services.capture import storage
 from app.services.capture.browser import (
     CAPTURE_VERSION,
@@ -81,6 +82,8 @@ class CaptureManager:
         concurrency: int = 2,
         max_pending: int = 10,
         visual_inspector: Callable[[Path | None], VisualInspection] | None = None,
+        html_inspector: Callable[[Path | None, str], ContentInspection] | None = None,
+        text_inspector: Callable[[Path | None, str | None], ContentInspection] | None = None,
     ) -> None:
         self.session_factory = session_factory
         self.store = store
@@ -89,6 +92,8 @@ class CaptureManager:
         self.concurrency = concurrency
         self.max_pending = max_pending
         self.visual_inspector = visual_inspector
+        self.html_inspector = html_inspector
+        self.text_inspector = text_inspector
         self._lock = threading.Lock()
         self._loop: asyncio.AbstractEventLoop | None = None
         self._thread: threading.Thread | None = None
@@ -203,6 +208,22 @@ class CaptureManager:
                     logger.warning("Visual worker failed (%s).", type(error).__name__)
                     visual = VisualInspection("failed", "Görsel özellikler çıkarılamadı.", [], None,
                                               "Görsel analiz sırasında bir sorun oluştu.", 0)
+            inspections = {"visual": visual}
+            def artifact(name):
+                return self.store.resolve(f"{relative}/{name}") if relative and name in outcome.files else None
+            for key, inspector, source_name in (("html", self.html_inspector, storage.HTML),
+                                                ("text", self.text_inspector, storage.TEXT)):
+                if inspector is None:
+                    continue
+                try:
+                    html_result = inspections.get("html")
+                    language = html_result.data.get("declaredLanguage") if html_result and html_result.data else None
+                    context = outcome.final_url or self._requested_url(capture_id) if key == "html" else language
+                    inspections[key] = inspector(artifact(source_name), context)
+                except Exception as error:
+                    logger.warning("%s worker failed (%s).", key, type(error).__name__)
+                    inspections[key] = ContentInspection("failed", "İçerik analizi tamamlanamadı.", [], None,
+                                                        "İçerik analizi sırasında bir sorun oluştu.", 0)
             with self.session_factory() as session:
                 capture = session.get(PageCapture, capture_id)
                 if capture is None:  # the analysis was deleted meanwhile
@@ -235,13 +256,15 @@ class CaptureManager:
                 capture.duration_ms = elapsed_ms
 
                 analysis = capture.analysis
-                if visual is not None:
-                    row = next((item for item in analysis.modules if item.module == "visual"), None)
+                for key, inspection in inspections.items():
+                    if inspection is None:
+                        continue
+                    row = next((item for item in analysis.modules if item.module == key), None)
                     if row is not None:
-                        row.status, row.summary = visual.status, visual.summary
-                        row.findings, row.features = visual.findings, visual.data
-                        row.error_message, row.duration_ms = visual.error_message, visual.duration_ms
-                        if visual.status == "completed":
+                        row.status, row.summary = inspection.status, inspection.summary
+                        row.findings, row.features = inspection.findings, inspection.data
+                        row.error_message, row.duration_ms = inspection.error_message, inspection.duration_ms
+                        if inspection.status == "completed":
                             analysis.analysis_mode = None
                 if outcome.final_url:
                     analysis.final_url = outcome.final_url
@@ -251,6 +274,11 @@ class CaptureManager:
             self.store.delete_analysis(analysis_id)  # no files without a record of them
             raise
         logger.info("Capture %s finished: %s%s.", capture_id, outcome.status, f" ({outcome.error_code})" if outcome.error_code else "")
+
+    def _requested_url(self, capture_id: str) -> str:
+        with self.session_factory() as session:
+            capture = session.get(PageCapture, capture_id)
+            return capture.requested_url if capture else ""
 
     def _abandon(self, capture_id: str, code: str) -> None:
         try:

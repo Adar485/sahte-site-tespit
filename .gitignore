@@ -19,3 +19,6 @@ backend/var/
 
 # Local pretrained DINOv2 model files
 /models/dinov2-small/
+
+# Local multilingual text model
+/models/text-minilm/
