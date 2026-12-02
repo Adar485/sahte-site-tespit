@@ -178,6 +178,12 @@ export interface KeyPhrase {
 }
 
 export interface TextModuleData {
+  languageSource?: 'html_lang' | 'unavailable';
+  metrics?: { characterCount: number; wordCount: number; exclamationCount: number; digitCount: number; uppercaseRatio: number | null };
+  embeddingStatus?: 'completed' | 'unavailable';
+  embeddingError?: string | null;
+  embedding?: { modelId: string; dimensions: number; modelRevision: string; chunkCount: number; processedTokenCount: number; truncated: boolean } | null;
+  reference?: { status: 'available' | 'unavailable'; reason: string | null; collectionSize: number };
   language: string;
   wordCount: number;
   /** Sayfadan alınan görünür metin özeti. Metin yoksa null. */
@@ -193,6 +199,11 @@ export interface HtmlSignal {
 }
 
 export interface HtmlModuleData {
+  declaredLanguage?: string | null;
+  metrics?: Record<string, number | boolean | null>;
+  structure?: { version: string; sha256: string; storedNodeCount: number; truncated: boolean };
+  inspectionTruncated?: boolean;
+  reference?: { status: 'available' | 'unavailable'; reason: string | null; collectionSize: number };
   title: string | null;
   signals: HtmlSignal[];
   closestMatch: SimilarityMatch | null;

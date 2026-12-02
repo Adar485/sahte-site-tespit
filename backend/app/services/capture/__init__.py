@@ -10,6 +10,8 @@ from app.services.capture.manager import CaptureManager
 from app.services.capture.network import NetworkPolicy
 from app.services.capture.storage import ArtifactStore
 from app.services.visual_inspection import inspect_screenshot
+from app.services.text_inspection import inspect_text
+from app.services.html_inspection import inspect_html
 
 _MB = 1024 * 1024
 
@@ -44,6 +46,8 @@ def _manager() -> CaptureManager:
         concurrency=settings.CAPTURE_CONCURRENCY,
         max_pending=settings.CAPTURE_MAX_PENDING,
         visual_inspector=inspect_screenshot,
+        text_inspector=inspect_text,
+        html_inspector=inspect_html,
     )
 
 

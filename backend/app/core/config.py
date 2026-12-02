@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     # Local DINOv2; heavy packages are optional and no model is downloaded at runtime.
     VISUAL_ENABLED: bool = True
     VISUAL_MODEL_DIR: str = "../models/dinov2-small"
+    TEXT_ENABLED: bool = True
+    HTML_ENABLED: bool = True
+    TEXT_MODEL_DIR: str = "../models/text-minilm"
 
     CAPTURE_ENABLED: bool = True
     CAPTURE_STORAGE_DIR: str = "var/captures"  # relative to backend/

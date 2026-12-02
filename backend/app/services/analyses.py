@@ -106,7 +106,7 @@ def create_analysis(db: Session, url: str, capture_manager: CaptureManager | Non
             status=ModuleStatus.SKIPPED.value,
             summary="Çalıştırılmadı.",
             findings=[],
-            error_message="Görsel özellikler için önce ekran görüntüsü alınması gerekir." if name is ModuleName.VISUAL else engine.MODULE_NOT_IMPLEMENTED_REASON,
+            error_message="Bu modül için önce sayfa yakalama işleminin tamamlanması gerekir.",
         )
         for name in ModuleName
         if name is not ModuleName.URL
@@ -239,8 +239,10 @@ def _module_out(key: str, row: AnalysisModule | None) -> ModuleOut:
         # Never invent module content: a missing row is reported as not run.
         return ModuleOut(key=key, status="skipped", summary="Sonuç yok.", unavailable_reason=_MISSING_MODULE_REASON)
     data = row.features
-    if key == "visual" and data and "embedding" in data:
+    if key in {"visual", "text"} and data and isinstance(data.get("embedding"), dict):
         data = {**data, "embedding": {name: value for name, value in data["embedding"].items() if name != "vector"}}
+    if key == "html" and data:
+        data = {name: value for name, value in data.items() if name != "domTree"}
     return ModuleOut(
         key=key,
         status=row.status,

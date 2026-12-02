@@ -2,15 +2,17 @@ import { ScanSearch } from 'lucide-react';
 import type { PageCapture } from '../../types/analysis';
 import { Eyebrow } from '../ui';
 
-function scope(capture: PageCapture | null, visualReady: boolean): string {
-  if (visualReady) return 'Adres metni incelendi ve DINOv2 ile görsel özellikler çıkarıldı. Referans karşılaştırması ve genel risk sınıflandırması henüz yapılmadı.';
+function scope(capture: PageCapture | null, modules: string[]): string {
+  if (modules.length) return `${modules.join(', ')} özellikleri çıkarıldı. Referans karşılaştırmaları ve genel risk sınıflandırması henüz yapılmadı.`;
   if (!capture) return 'Yalnızca adres metni incelendi; sayfa açılmadı.';
   if (capture.status === 'failed') return 'Adres metni incelendi; sayfa yakalanamadı.';
-  return 'Adres metni incelendi ve sayfa yakalandı. Görüntü, metin ve sayfa yapısı henüz analiz edilmedi.';
+  return 'Adres metni incelendi ve sayfa yakalandı. Modüllerin durumunu aşağıdaki ayrıntılardan görebilirsiniz.';
 }
 
-/** İnceleme yapıldı ama sınıflandırıcı çalışmadı: hiçbir risk düzeyi gösterilmez. */
-export function UnscoredVerdict({ capture, visualReady = false }: { capture: PageCapture | null; visualReady?: boolean }) {
+export function UnscoredVerdict({ capture, visualReady = false, contentModules = [] }: {
+  capture: PageCapture | null; visualReady?: boolean; contentModules?: string[];
+}) {
+  const modules = [...(visualReady ? ['Görsel'] : []), ...contentModules];
   return (
     <section aria-labelledby="genel-sonuc" className="overflow-hidden rounded-2xl border border-line-strong bg-card">
       <div className="h-1.5 bg-ink-muted" aria-hidden />
@@ -21,11 +23,11 @@ export function UnscoredVerdict({ capture, visualReady = false }: { capture: Pag
             <ScanSearch aria-hidden className="size-8" strokeWidth={2} />
           </span>
           <h1 id="genel-sonuc" className="max-w-3xl text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-3xl">
-            {visualReady ? 'URL ve görsel özellik çıkarımı tamamlandı; genel risk değerlendirmesi henüz yapılmadı.' : 'URL incelemesi tamamlandı; genel risk değerlendirmesi henüz yapılmadı.'}
+            Özellik incelemesi tamamlandı; genel risk değerlendirmesi henüz yapılmadı.
           </h1>
         </div>
         <p className="mt-5 max-w-2xl text-[15px] leading-6 text-ink-soft">
-          {scope(capture, visualReady)} Aşağıdaki gözlemler tek başına sitenin güvenli ya da tehlikeli olduğunu göstermez.
+          {scope(capture, modules)} Aşağıdaki gözlemler tek başına sitenin güvenli ya da tehlikeli olduğunu göstermez.
         </p>
       </div>
     </section>

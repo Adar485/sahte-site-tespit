@@ -1,0 +1,3 @@
+# Text and HTML/DOM modules; reuses PyTorch + Transformers from the visual setup.
+-r requirements-visual.txt
+# HTML parsing uses the Python standard library. No extra parser dependency.
