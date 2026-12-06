@@ -22,3 +22,5 @@ backend/var/
 
 # Local multilingual text model
 /models/text-minilm/
+
+venv/

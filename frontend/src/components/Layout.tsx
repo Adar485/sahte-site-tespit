@@ -1,4 +1,4 @@
-import { History, Info, ScanSearch, TriangleAlert } from 'lucide-react';
+import { History, Info, Rotate3d, ScanSearch, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { isDemoMode } from '../services';
@@ -139,6 +139,15 @@ export function Layout() {
           <p>Sonuçlar bir değerlendirmedir; hiçbir sonuç güvenlik garantisi değildir.</p>
         </div>
       </footer>
+
+      <Link
+        to="/3d"
+        aria-label="3D arayüz vitrinini aç"
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_12px_30px_-8px_rgb(15_30_61/0.45)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-ink-soft"
+      >
+        <Rotate3d aria-hidden className="size-4 text-teal-bright" />
+        <span>3D Arayüz</span>
+      </Link>
     </div>
   );
 }
