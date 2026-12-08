@@ -1,0 +1,3 @@
+# Optional local archive pilot. No browser or server is needed for import.
+-r requirements-content.txt
+pyzipper>=0.3.6,<0.5

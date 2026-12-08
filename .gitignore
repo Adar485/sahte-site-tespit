@@ -22,3 +22,7 @@ backend/var/
 
 # Local multilingual text model
 /models/text-minilm/
+
+# Local collected dataset and raw webpage artifacts
+/data/turkey_dataset_20261202/
+/data/
