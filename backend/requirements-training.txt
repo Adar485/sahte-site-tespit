@@ -1,0 +1,4 @@
+# Optional offline training only. Not imported or installed by backend startup.
+# Native XGBoost API; scikit-learn is not required by this pipeline.
+numpy>=1.26,<3
+xgboost>=2.1,<3
