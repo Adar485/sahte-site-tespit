@@ -1,4 +1,4 @@
-import { ArrowLeft, FileX, History, Hourglass, Loader2, RotateCcw, ScanSearch, ServerOff } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, FileX, History, Hourglass, Loader2, RotateCcw, ScanSearch, ServerOff } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { AnalysisProgress } from '../components/AnalysisProgress';
 import { FailedVerdict } from '../components/result/FailedVerdict';
@@ -32,8 +32,8 @@ export function ResultPage() {
   switch (view.phase) {
     case 'loading':
       return (
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-20 text-ink-soft sm:px-6" role="status">
-          <Loader2 aria-hidden className="size-5 motion-safe:animate-spin" />
+        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-20 text-white/75 sm:px-6" role="status">
+          <Loader2 aria-hidden className="size-5 text-teal-bright motion-safe:animate-spin" />
           Sonuç yükleniyor…
         </div>
       );
@@ -124,7 +124,7 @@ function ResultView({ result }: { result: AnalysisResult }) {
       </nav>
 
       {restart.error && (
-        <div className="mb-6 rounded-2xl border border-amber/30 bg-amber-soft/50 p-5">
+        <div className="mb-6 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-5 backdrop-blur-xl">
           <StatePanel alert tone="warning" icon={ServerOff} title="Analiz yeniden başlatılamadı" actions={
             <Button variant="secondary" onClick={restart.reset}>Kapat</Button>
           }>
@@ -134,6 +134,39 @@ function ResultView({ result }: { result: AnalysisResult }) {
       )}
 
       <div className="space-y-6">
+        {result.status !== 'failed' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.08] px-4 py-3 backdrop-blur-xl">
+            <span className="inline-flex items-center gap-2 text-[13px] font-bold text-emerald-200">
+              <span className="inline-flex size-6 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[0_0_14px_rgba(35,162,106,0.75)]">
+                <Check aria-hidden className="size-3.5" strokeWidth={3} />
+              </span>
+              Analiz Akışı Tamamlandı
+            </span>
+            <ol className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold">
+              {[
+                { label: 'URL', ok: result.modules.url.status === 'completed' },
+                { label: 'Sayfa', ok: Boolean(result.capture && result.capture.status !== 'failed') },
+                { label: 'İçerik', ok: result.modules.visual.status === 'completed' || result.modules.text.status === 'completed' || result.modules.html.status === 'completed' },
+                { label: 'Karar', ok: result.risk !== null || result.status === 'completed' },
+              ].map((step, idx, arr) => (
+                <li key={step.label} className="flex items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 ${
+                      step.ok
+                        ? 'border-emerald-400/45 bg-emerald-500/20 text-emerald-200'
+                        : 'border-white/15 bg-white/[0.05] text-white/55'
+                    }`}
+                  >
+                    {step.ok && <Check aria-hidden className="size-3 text-emerald-300" strokeWidth={3} />}
+                    {step.label}
+                  </span>
+                  {idx < arr.length - 1 && <ArrowRight aria-hidden className="size-3 text-white/30" />}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
         {result.risk ? (
           <RiskVerdict result={result} risk={result.risk} />
         ) : result.status !== 'failed' ? (
@@ -170,7 +203,7 @@ function ResultView({ result }: { result: AnalysisResult }) {
       )}
 
       {result.isDemo && (
-        <p className="mt-10 border-t border-line pt-5 text-[13px] leading-5 text-ink-muted">
+        <p className="mt-10 border-t border-white/10 pt-5 text-[13px] leading-5 text-white/50">
           Bu sonuç örnek veriden üretildi; girilen adres gerçekten incelenmedi.
         </p>
       )}

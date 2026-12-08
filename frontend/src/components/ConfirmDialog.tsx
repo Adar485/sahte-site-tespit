@@ -36,18 +36,18 @@ export function ConfirmDialog({ open, title, description, confirmLabel, onConfir
       onClick={(event) => {
         if (event.target === ref.current) onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-card p-0 text-ink shadow-[0_24px_64px_-24px_rgb(15_30_61/0.45)]"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/15 bg-[#0b1526]/95 p-0 text-white backdrop-blur-2xl shadow-[0_32px_80px_-20px_rgba(0,0,0,0.9)]"
     >
       <div className="p-6">
         <div className="flex items-start gap-4">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-coral-soft text-coral">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-rose-400/25 bg-rose-500/15 text-rose-300">
             <AlertTriangle aria-hidden className="size-5" />
           </span>
           <div>
-            <h2 id={titleId} className="text-lg font-bold text-ink">
+            <h2 id={titleId} className="text-lg font-bold text-white">
               {title}
             </h2>
-            <p id={descriptionId} className="mt-1.5 text-[15px] leading-6 text-ink-soft">
+            <p id={descriptionId} className="mt-1.5 text-[15px] leading-6 text-white/75">
               {description}
             </p>
           </div>
