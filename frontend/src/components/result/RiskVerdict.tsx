@@ -17,6 +17,10 @@ const BANDS: Array<{ level: RiskLevel; label: string; from: number; to: number }
 
 function RiskScale({ risk }: { risk: RiskAssessment }) {
   const score = risk.score;
+  const bands = risk.threshold != null ? [
+    { level: 'low' as const, label: 'Düşük', from: 0, to: risk.threshold * 100 },
+    { level: 'high' as const, label: 'Yüksek', from: risk.threshold * 100, to: 100 },
+  ] : BANDS;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
@@ -38,7 +42,7 @@ function RiskScale({ risk }: { risk: RiskAssessment }) {
             : `Risk puanı 100 üzerinden ${score}; ${RISK_LABELS[risk.level]} aralığında.`
         }>
         <div className="flex gap-1">
-          {BANDS.map((band) => {
+          {bands.map((band) => {
             const active = band.level === risk.level;
             return (
               <div key={band.level} className="flex-1" style={{ flexGrow: band.to - band.from + 1 }}>
@@ -57,7 +61,9 @@ function RiskScale({ risk }: { risk: RiskAssessment }) {
         )}
       </div>
       <p className="mt-3 text-[13px] leading-5 text-white/55">
-        Risk puanı tüm bölümlerin bulgularını birleştirir. Aşağıdaki benzerlik puanlarından ayrıdır ve bir olasılık değildir.
+        {risk.threshold != null
+          ? `XGBoost model skoru gösterilir. Yüksek risk eşiği ${(risk.threshold * 100).toFixed(1)} / 100. Bu skor doğrulanmış bir olasılık veya güvenlik garantisi değildir.`
+          : 'Risk puanı tüm bölümlerin bulgularını birleştirir. Benzerlik puanlarından ayrıdır ve bir olasılık değildir.'}
       </p>
     </div>
   );

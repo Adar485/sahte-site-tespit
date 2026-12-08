@@ -65,7 +65,7 @@ export function CaptureSection({ capture }: { capture: PageCapture }) {
             { label: 'Sayfa başlığı', value: capture.pageTitle || 'Yok' },
             { label: 'Ekran görüntüsü', value: available(artifacts.screenshot) },
             { label: 'İşlenmiş HTML (sunucuda saklanır)', value: available(artifacts.html) },
-            { label: 'Görünür metin', value: available(artifacts.text) },
+            { label: 'Çıkarılan metin', value: available(artifacts.text) },
           ]}
         />
       </div>
@@ -95,7 +95,7 @@ export function CaptureSection({ capture }: { capture: PageCapture }) {
 
       {capture.textPreview !== null && (
         <div className="mt-6">
-          <h3 className="text-[16px] font-bold text-white">Görünür metin önizlemesi</h3>
+          <h3 className="text-[16px] font-bold text-white">Çıkarılan metin önizlemesi</h3>
           {capture.textPreview.trim() ? (
             <>
               <pre

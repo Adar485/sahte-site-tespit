@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     HTML_ENABLED: bool = True
     TEXT_MODEL_DIR: str = "../models/text-minilm"
 
+    CLASSIFIER_ENABLED: bool = True
+    CLASSIFIER_MODEL_DIR: str = "../models/phishing-xgboost"
+
     CAPTURE_ENABLED: bool = True
     CAPTURE_STORAGE_DIR: str = "var/captures"  # relative to backend/
     CAPTURE_NAVIGATION_TIMEOUT_S: float = Field(default=20, ge=1, le=120)

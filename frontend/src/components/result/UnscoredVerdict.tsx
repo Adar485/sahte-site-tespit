@@ -9,8 +9,8 @@ function scope(capture: PageCapture | null, modules: string[]): string {
   return 'Adres metni incelendi ve sayfa yakalandı. Modüllerin durumunu aşağıdaki ayrıntılardan görebilirsiniz.';
 }
 
-export function UnscoredVerdict({ capture, visualReady = false, contentModules = [] }: {
-  capture: PageCapture | null; visualReady?: boolean; contentModules?: string[];
+export function UnscoredVerdict({ capture, visualReady = false, contentModules = [], reason }: {
+  capture: PageCapture | null; visualReady?: boolean; contentModules?: string[]; reason?: string | null;
 }) {
   const modules = [...(visualReady ? ['Görsel'] : []), ...contentModules];
   return (
@@ -30,7 +30,7 @@ export function UnscoredVerdict({ capture, visualReady = false, contentModules =
           </h1>
         </div>
         <p className="mt-5 max-w-2xl text-[15px] leading-6 text-white/70">
-          {scope(capture, modules)} Aşağıdaki gözlemler tek başına sitenin güvenli ya da tehlikeli olduğunu göstermez.
+          {reason ?? scope(capture, modules)} Aşağıdaki gözlemler tek başına sitenin güvenli ya da tehlikeli olduğunu göstermez.
         </p>
       </div>
     </section>

@@ -170,7 +170,7 @@ function ResultView({ result }: { result: AnalysisResult }) {
         {result.risk ? (
           <RiskVerdict result={result} risk={result.risk} />
         ) : result.status !== 'failed' ? (
-          <UnscoredVerdict capture={result.capture ?? null} visualReady={Boolean(result.modules.visual.data?.embedding)}
+          <UnscoredVerdict reason={result.assessmentMessage} capture={result.capture ?? null} visualReady={Boolean(result.modules.visual.data?.embedding)}
             contentModules={[
               ...(result.modules.text.status === 'completed' ? ['Metin'] : []),
               ...(result.modules.html.status === 'completed' ? ['HTML/DOM'] : []),
