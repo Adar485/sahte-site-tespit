@@ -30,3 +30,6 @@ backend/var/
 
 venv/
 
+
+# Local trained classifier bundle
+/models/phishing-xgboost/

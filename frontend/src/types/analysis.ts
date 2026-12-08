@@ -228,6 +228,8 @@ export interface RiskAssessment {
   level: RiskLevel;
   /** Modelin birleşik risk puanı (0–100). Bilinmiyorsa null. */
   score: number | null;
+  modelScore?: number | null;
+  threshold?: number | null;
   summary: string | null;
   /** Kullanıcıya önerilen davranış. null ise arayüz düzeye göre genel öneriyi gösterir. */
   recommendation: string | null;
@@ -288,6 +290,7 @@ export interface AnalysisResult {
   isDemo: boolean;
   /** Eski kayıtlarda ve demo verisinde yoktur. */
   capture?: PageCapture | null;
+  assessmentMessage?: string | null;
 }
 
 export type AnalysisJob =

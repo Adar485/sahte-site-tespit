@@ -66,9 +66,8 @@ def create_analysis(db: Session, url: str, capture_manager: CaptureManager | Non
     """Run URL inspection, store it, and queue the page capture.
 
     The record with its module rows (and pending capture) is written in one commit.
-    With a capture it stays "running" until the capture ends; the final state is
-    "partial" with no risk level, whether or not the page could be captured,
-    because this is not a phishing assessment.
+    With a capture it stays "running" through feature extraction and classification.
+    Eligible complete captures become scored results; incomplete inputs stay partial.
     """
     clock = time.perf_counter()
     analysis = Analysis(submitted_url=url, created_at=utcnow(), analysis_mode=AnalysisMode.URL_ONLY.value)
@@ -256,11 +255,18 @@ def _module_out(key: str, row: AnalysisModule | None) -> ModuleOut:
 
 def to_result(analysis: Analysis) -> ResultOut:
     risk = None
+    decision = ((analysis.capture.details or {}).get("classifier") or {}) if analysis.capture else {}
     if analysis.risk_level is not None and analysis.status in (
         AnalysisStatus.COMPLETED.value,
         AnalysisStatus.PARTIAL.value,
     ):
-        risk = RiskOut(level=analysis.risk_level, score=analysis.risk_score)
+        risk = RiskOut(
+            level=analysis.risk_level, score=analysis.risk_score,
+            model_score=decision.get("modelScore"), threshold=decision.get("threshold"),
+            summary=("Dört modülün özellikleri XGBoost modeliyle değerlendirildi. "
+                     "Bu sonuç arşiv örneklerinden öğrenilen örüntülere dayanır; kesin güvenlik garantisi değildir.")
+                    if decision.get("state") == "completed" else None,
+        )
 
     failure = None
     if analysis.status == AnalysisStatus.FAILED.value:
@@ -299,6 +305,14 @@ def to_result(analysis: Analysis) -> ResultOut:
         analysis_mode=analysis.analysis_mode,
         model_version=analysis.model_version,
         capture=capture,
+        assessment_message={
+            "disabled": "Genel risk sınıflandırması ayarlardan kapalı.",
+            "capture_not_eligible": "Sayfa tam ve tutarlı biçimde yakalanamadı veya bir hata/doğrulama sayfası döndü; risk hesaplanmadı.",
+            "content_truncated": "İçerik analiz sınırını aştı; risk hesaplanmadı.",
+            "content_not_eligible": "Sayfa içeriği hata, doğrulama veya yetersiz içerik işaretleri taşıyor; risk hesaplanmadı.",
+            "incomplete_or_incompatible_modules": "Dört modülün uyumlu özellikleri tamamlanamadı; risk hesaplanmadı.",
+            "model_unavailable": "Risk modeli şu anda kullanılamıyor; çıkarılan özellikler korundu.",
+        }.get(decision.get("reason")),
     )
 
 

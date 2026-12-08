@@ -38,6 +38,8 @@ class RiskOut(CamelModel):
     score: int | None
     summary: str | None = None
     recommendation: str | None = None
+    model_score: float | None = None
+    threshold: float | None = None
 
 
 class FailureOut(CamelModel):
@@ -102,6 +104,7 @@ class ResultOut(CamelModel):
     model_version: str | None
     is_demo: bool = False
     capture: CaptureOut | None = None  # None for records without a capture
+    assessment_message: str | None = None
 
 
 class JobPendingOut(CamelModel):

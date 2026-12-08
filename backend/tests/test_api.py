@@ -124,4 +124,6 @@ def test_older_records_are_still_served(client, session_factory):
         "score": 10,
         "summary": None,
         "recommendation": None,
+        "modelScore": None,
+        "threshold": None,
     }

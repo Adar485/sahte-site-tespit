@@ -130,9 +130,9 @@ function Screenshot({ data, pageUrl }: { data: NonNullable<VisualModuleResult['d
           {pageUrl && <span className="ml-2 min-w-0 truncate rounded-md bg-black/40 px-2 py-0.5 font-mono text-[12px] text-white/65">{displayUrl(pageUrl)}</span>}
         </div>
         {data.screenshotUrl ? (
-          <img src={data.screenshotUrl} alt={data.screenshotAlt} loading="lazy" width={1366} height={768} className="block aspect-[1366/768] w-full bg-white object-cover object-top" />
+          <img src={data.screenshotUrl} alt={data.screenshotAlt} loading="lazy" width={1280} height={960} className="block aspect-[1280/960] w-full bg-white object-cover object-top" />
         ) : (
-          <div className="flex aspect-[1366/768] flex-col items-center justify-center gap-2 bg-black/40 p-6 text-center">
+          <div className="flex aspect-[1280/960] flex-col items-center justify-center gap-2 bg-black/40 p-6 text-center">
             <ImageOff aria-hidden className="size-8 text-white/45" />
             <p className="text-[15px] font-bold text-white">Ekran görüntüsü yok</p>
           </div>

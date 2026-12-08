@@ -1,4 +1,4 @@
-"""One browser visit -> screenshot, rendered HTML and visible text.
+"""One browser visit -> screenshot, rendered HTML and classifier-compatible static text.
 
 Strategy "domcontentloaded+load+dom-stable" (recorded with every capture, so that
 reference images can later be taken the same way):
@@ -24,12 +24,14 @@ from playwright.async_api import async_playwright
 
 from app.services.capture import storage
 from app.services.capture.network import EgressProxy, NetworkPolicy
+from scripts.archive_inputs import static_text
+from scripts.audit_dataset import content_flags
 
 logger = logging.getLogger(__name__)
 
-CAPTURE_VERSION = "1.1"  # 1.1: unrendered documents no longer yield script/style source as text
+CAPTURE_VERSION = "2.0"  # Classifier-compatible geometry and static text from the same HTML snapshot.
 STRATEGY = "domcontentloaded+load+dom-stable"
-VIEWPORT = {"width": 1366, "height": 768}
+VIEWPORT = {"width": 1280, "height": 960}
 LOCALE = "tr-TR"
 TIMEZONE = "Europe/Istanbul"
 ARTIFACT_TIMEOUT_S = 10
@@ -299,6 +301,8 @@ async def _artifacts(page, visit: _Visit) -> None:  # type: ignore[no-untyped-de
     async def read_page() -> dict[str, Any] | None:
         return _page_info(await attempt(page.evaluate(_PAGE_SCRIPT, config.max_text_chars)), config.max_text_chars)
 
+    html = None
+    stored_html = None
     info = await read_page()
     # Size is checked in the page first so a huge document is never transferred.
     if info is None or info["htmlLength"] <= config.max_html_bytes:
@@ -307,6 +311,7 @@ async def _artifacts(page, visit: _Visit) -> None:  # type: ignore[no-untyped-de
             data = html.encode("utf-8", errors="replace")
             if len(data) <= config.max_html_bytes:
                 written(storage.HTML, "html", data)
+                stored_html = html
             else:
                 details["skipped"].append("html")
     else:
@@ -323,6 +328,18 @@ async def _artifacts(page, visit: _Visit) -> None:  # type: ignore[no-untyped-de
         details["scrollY"] = info["scrollY"]
         details["signals"]["blank"] = info["blank"]
         details["signals"]["captcha"] = details["signals"]["captcha"] or info["captchaWidget"]
+
+    # The classifier was trained on static text derived from archived HTML.
+    # Use the identical extractor, cap and markup for both text and DOM features.
+    if stored_html is not None:
+        text, truncated = static_text(stored_html, min(config.max_text_chars, 500_000))
+        written(storage.TEXT, "text", text.encode("utf-8"))
+        outcome.text_length = len(text)
+        details["textPolicy"] = ("archive-static-text-500000-v1" if config.max_text_chars >= 500_000 else "custom-static-text-limit")
+        details["staticTextTruncated"] = truncated
+        details["contentReviewFlags"] = content_flags(text, details.get("title", ""), stored_html)
+        if truncated and "text" not in details["truncated"]:
+            details["truncated"].append("text")
 
     end_document = await attempt(page.evaluate("() => performance.timeOrigin"))
     details["consistent"] = (

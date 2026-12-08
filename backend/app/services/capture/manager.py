@@ -32,6 +32,7 @@ from app.services.capture.browser import (
 )
 from app.services.capture.network import NetworkPolicy
 from app.services.capture.storage import ArtifactStore
+from app.services.classifier import apply_decision
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +65,7 @@ def fail_capture(capture: PageCapture, code: str) -> None:
 
 
 def finish_analysis(analysis: Analysis) -> None:
-    """The capture is over. The parent stays "partial": URL results exist, no risk was assessed."""
+    """Finalize timing; classifier may subsequently promote a complete result."""
     now = utcnow()
     if analysis.status in (AnalysisStatus.PENDING.value, AnalysisStatus.RUNNING.value):
         analysis.status = AnalysisStatus.PARTIAL.value
@@ -218,7 +219,8 @@ class CaptureManager:
                 try:
                     html_result = inspections.get("html")
                     language = html_result.data.get("declaredLanguage") if html_result and html_result.data else None
-                    context = outcome.final_url or self._requested_url(capture_id) if key == "html" else language
+                    # Keep submitted URL as the DOM base, matching the training extractor.
+                    context = self._requested_url(capture_id) if key == "html" else language
                     inspections[key] = inspector(artifact(source_name), context)
                 except Exception as error:
                     logger.warning("%s worker failed (%s).", key, type(error).__name__)
@@ -269,6 +271,7 @@ class CaptureManager:
                 if outcome.final_url:
                     analysis.final_url = outcome.final_url
                 finish_analysis(analysis)
+                apply_decision(analysis, capture)
                 session.commit()
         except Exception:
             self.store.delete_analysis(analysis_id)  # no files without a record of them

@@ -107,7 +107,7 @@ def test_capture_visual_persistence_api_and_history(client, session_factory, mon
     data = result['modules']['visual']['data']
     assert data['embedding']['dimensions'] == 384 and 'vector' not in data['embedding']
     assert data['screenshotUrl'] == f'/api/captures/{capture_id}/screenshot'
-    assert data['viewport'] == '1366 × 768'
+    assert data['viewport'] == '1280 × 960'
     assert data['closestMatch'] is None and data['reference']['reason'] == 'not_configured'
     assert result['capture']['screenshotUrl'] == f'/api/captures/{capture_id}/screenshot'
     assert result['risk'] is None

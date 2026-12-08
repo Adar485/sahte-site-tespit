@@ -30,17 +30,17 @@ def test_known_page_content_pixels_and_unicode(web, capture, tmp_path):
     html = (tmp_path / "page.html").read_bytes().decode("utf-8")
     for expected in ("Bilinen başlık", "Gövde metni burada.", UNICODE, "Betikle eklenen paragraf"):
         assert expected in text and expected in html, expected
-    for absent in ("SCRIPT_SOURCE_MARKER", "STYLE_SOURCE_MARKER", "display-none içerik", "görünmez içerik", "noscript içerik"):
+    for absent in ("SCRIPT_SOURCE_MARKER", "STYLE_SOURCE_MARKER", "display-none içerik", "noscript içerik"):
         assert absent not in text and absent in html, absent
 
     with Image.open(tmp_path / "screenshot.png") as image:
         image.verify()  # decodable, not truncated
     with Image.open(tmp_path / "screenshot.png") as image:
         pixels = image.convert("RGB")
-        assert pixels.size == (1366, 768) and image.format == "PNG"
+        assert pixels.size == (1280, 960) and image.format == "PNG"
         assert pixels.getpixel((50, 50)) == (200, 0, 0)  # static block
         assert pixels.getpixel((50, 250)) == (0, 0, 200)  # block inserted by JavaScript after 600 ms
-        assert pixels.getpixel((1300, 700)) == (255, 255, 255)
+        assert pixels.getpixel((1200, 700)) == (255, 255, 255)
         assert len(pixels.getcolors(100_000)) > 20  # rendered glyphs, not a flat blank or loading screen
 
 
@@ -48,7 +48,11 @@ def test_known_page_content_pixels_and_unicode(web, capture, tmp_path):
 def test_unrendered_documents_yield_no_script_or_style_source(web, capture, tmp_path, path):
     outcome = capture(web.url(path))
     assert "visible_text.txt" in outcome.files
-    assert (tmp_path / "visible_text.txt").read_text(encoding="utf-8") == ""
+    from scripts.archive_inputs import static_text
+    html = (tmp_path / "page.html").read_text(encoding="utf-8")
+    text = (tmp_path / "visible_text.txt").read_text(encoding="utf-8")
+    assert text == static_text(html, 500_000)[0]
+    assert "SCRIPT_SOURCE_MARKER" not in text
     assert "SCRIPT_SOURCE_MARKER" in (tmp_path / "page.html").read_text(encoding="utf-8")
     assert outcome.details["signals"]["blank"] is True  # nothing visible was rendered
 

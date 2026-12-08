@@ -264,6 +264,12 @@ def parse_url(raw: str) -> ParsedUrl:
     try:
         parts = urlsplit(candidate)
     except ValueError as error:
+        # Python 3.12 validates bracketed hosts inside urlsplit; keep our error
+        # classification identical to Python 3.10, where _parse_host handles it.
+        authority_input = re.split(r"[/?#]", candidate.partition("://")[2], maxsplit=1)[0]
+        if authority_input.startswith("[") and "]" in authority_input:
+            raw_host, bracketed, _ = _split_host_port(authority_input)
+            _parse_host(raw_host, bracketed)
         raise _malformed() from error
 
     if not parts.netloc:

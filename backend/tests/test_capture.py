@@ -149,14 +149,14 @@ def test_screenshot_html_and_text_with_javascript_content(web, capture, tmp_path
     assert (outcome.status, outcome.error_code, outcome.files) == ("completed", None, ALL_FILES)
     assert outcome.http_status == 200 and outcome.final_url == web.url("/")
     png = (tmp_path / "screenshot.png").read_bytes()
-    assert png.startswith(b"\x89PNG") and struct.unpack(">II", png[16:24]) == (1366, 768)
+    assert png.startswith(b"\x89PNG") and struct.unpack(">II", png[16:24]) == (1280, 960)
     html, text = read(tmp_path, "page.html"), read(tmp_path, "visible_text.txt")
     assert "JavaScript ile eklenen içerik" in text and "Statik başlık — çğıöşü" in text
     assert "gizli metin" not in text and "gizli metin" in html
     assert 'id="app">JavaScript ile eklenen içerik<' in html
     assert outcome.text_length == len(text)
     details = outcome.details
-    assert details["strategy"] == "domcontentloaded+load+dom-stable" and details["viewport"] == {"width": 1366, "height": 768}
+    assert details["strategy"] == "domcontentloaded+load+dom-stable" and details["viewport"] == {"width": 1280, "height": 960}
     assert details["consistent"] and set(details["artifactTimes"]) == {"screenshot", "html", "text"}
     assert details["signals"] == {"httpError": False, "blank": False, "captcha": False}
     assert details["title"] == "Fixture sayfası" and not list(tmp_path.glob("*.part"))

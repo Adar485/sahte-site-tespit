@@ -3,8 +3,8 @@
 Implemented: URL-only inspection (deterministic, no network, runs within the
 request) and, afterwards in the background, page capture (app/services/capture).
 DINOv2 screenshot embeddings, multilingual MiniLM text features and bounded DOM
-inspection follow capture. Reference comparisons and the XGBoost classifier are not implemented,
-so no risk level, score or model version is produced anywhere.
+inspection follow capture. Eligible complete captures are then scored by the
+installed local XGBoost bundle (app/services/classifier.py).
 """
 
 from pathlib import Path
