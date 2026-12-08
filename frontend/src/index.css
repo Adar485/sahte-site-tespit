@@ -37,37 +37,46 @@
   --color-emerald-soft: #dff3e8;
 
   --animate-progress: progress-slide 1.4s ease-in-out infinite;
+  --animate-flow: flow-down 1.6s ease-in-out infinite;
 
   @keyframes progress-slide {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(250%); }
+  }
+
+  @keyframes flow-down {
+    0% { transform: translateY(-100%); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(200%); opacity: 0; }
   }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
   }
 
   body {
-    @apply bg-paper text-ink font-sans antialiased;
+    @apply bg-[#040812] text-white font-sans antialiased;
     font-feature-settings: 'ss01', 'cv11';
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: var(--color-teal-soft);
-    color: var(--color-ink);
+    background: rgb(25 179 162 / 0.28);
+    color: #ffffff;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-blue);
+    outline: 2px solid var(--color-teal-bright);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
 
   dialog::backdrop {
-    background: rgb(15 30 61 / 0.45);
+    background: rgb(4 8 18 / 0.72);
+    backdrop-filter: blur(10px);
   }
 }
 

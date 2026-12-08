@@ -42,12 +42,12 @@ export function ModuleTabs({ result, initial = 'url' }: { result: AnalysisResult
   return (
     <section aria-labelledby={`${baseId}-heading`}>
       <Eyebrow>Ayrıntılar</Eyebrow>
-      <h2 id={`${baseId}-heading`} className="mt-1 text-2xl font-bold tracking-tight text-ink">
+      <h2 id={`${baseId}-heading`} className="mt-1 text-2xl font-bold tracking-tight text-white">
         Bölüm bölüm inceleme
       </h2>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-card">
-        <div role="tablist" aria-label="Analiz bölümleri" className="grid grid-cols-2 border-b border-line md:grid-cols-4">
+      <div className="mt-5 overflow-hidden rounded-2xl border border-white/12 bg-white/[0.045] backdrop-blur-2xl shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]">
+        <div role="tablist" aria-label="Analiz bölümleri" className="grid grid-cols-2 border-b border-white/10 md:grid-cols-4">
           {MODULE_ORDER.map((key, index) => {
             const selected = key === active;
             const status = result.modules[key].status;
@@ -68,19 +68,19 @@ export function ModuleTabs({ result, initial = 'url' }: { result: AnalysisResult
                 onClick={() => setActive(key)}
                 onKeyDown={onKeyDown}
                 className={[
-                  'relative flex min-h-16 items-center gap-3 px-4 py-3 text-left transition-colors',
-                  index % 2 === 1 ? 'border-l border-line' : '',
-                  index >= 2 ? 'border-t border-line md:border-t-0' : '',
+                  'relative flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors',
+                  index % 2 === 1 ? 'border-l border-white/10' : '',
+                  index >= 2 ? 'border-t border-white/10 md:border-t-0' : '',
                   index === 2 ? 'md:border-l' : '',
-                  selected ? 'bg-card' : 'bg-paper/60 hover:bg-paper-deep',
+                  selected ? 'bg-white/[0.08]' : 'bg-transparent hover:bg-white/[0.04]',
                 ].join(' ')}
               >
-                {selected && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-teal" />}
-                <Icon aria-hidden className={`size-5 shrink-0 ${selected ? 'text-teal-strong' : 'text-ink-muted'}`} strokeWidth={2.25} />
+                {selected && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-teal-bright shadow-[0_0_12px_rgb(25_179_162/0.8)]" />}
+                <Icon aria-hidden className={`size-5 shrink-0 ${selected ? 'text-teal-bright' : 'text-white/50'}`} strokeWidth={2.25} />
                 <span className="min-w-0">
-                  <span className={`block text-[14px] font-bold leading-5 ${selected ? 'text-ink' : 'text-ink-soft'}`}>{MODULE_LABELS[key]}</span>
+                  <span className={`block text-[14px] font-bold leading-5 ${selected ? 'text-white' : 'text-white/75'}`}>{MODULE_LABELS[key]}</span>
                   <span
-                    className={`mt-0.5 flex items-center gap-1 text-[12px] font-semibold ${status === 'completed' ? 'text-teal-strong' : 'text-ink-muted'}`}
+                    className={`mt-0.5 flex items-center gap-1 text-[12px] font-semibold ${status === 'completed' ? 'text-teal-bright' : 'text-white/50'}`}
                   >
                     <StatusIcon aria-hidden className="size-3.5" strokeWidth={2.75} />
                     {MODULE_STATUS_LABELS[status]}
@@ -98,7 +98,7 @@ export function ModuleTabs({ result, initial = 'url' }: { result: AnalysisResult
           tabIndex={0}
           className="p-5 focus-visible:outline-offset-[-3px] sm:p-7"
         >
-          <p className="mb-6 text-[16px] font-semibold leading-6 text-ink">{module.summary}</p>
+          <p className="mb-6 text-[16px] font-semibold leading-6 text-white">{module.summary}</p>
           {/* Modül verisi beklenen biçimde değilse yalnızca bu bölüm yedek içerikle gösterilir. */}
           <ErrorBoundary
             resetKey={`${result.id}:${active}`}

@@ -17,11 +17,14 @@ export function KeyFindings({ result }: { result: AnalysisResult }) {
   if (items.length === 0) return null;
 
   return (
-    <section aria-labelledby="one-cikan-bulgular" className="rounded-2xl border border-line bg-card p-5 sm:p-7">
-      <h2 id="one-cikan-bulgular" className="text-lg font-bold text-ink">
+    <section
+      aria-labelledby="one-cikan-bulgular"
+      className="rounded-2xl border border-white/12 bg-white/[0.045] p-5 backdrop-blur-2xl shadow-[0_20px_50px_-24px_rgba(0,0,0,0.8)] sm:p-7"
+    >
+      <h2 id="one-cikan-bulgular" className="text-lg font-bold text-white">
         {notable.length ? 'Öne çıkan bulgular' : 'İnceleme notları'}
       </h2>
-      <ul className="mt-5 divide-y divide-line">
+      <ul className="mt-5 divide-y divide-white/10">
         {items.map(({ finding, module }) => (
           <FindingItem key={finding.id} finding={finding} context={MODULE_LABELS[module]} />
         ))}

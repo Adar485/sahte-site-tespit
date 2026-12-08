@@ -7,20 +7,21 @@ type Size = 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-teal text-white hover:bg-teal-strong active:bg-teal-strong disabled:bg-ink-muted/40 disabled:text-white/90 shadow-[0_1px_0_rgb(15_30_61/0.12)]',
-  secondary: 'bg-card text-ink border border-line-strong hover:border-ink/50 hover:bg-white disabled:text-ink-muted',
-  ghost: 'text-ink-soft hover:bg-paper-deep hover:text-ink disabled:text-ink-muted',
-  danger: 'bg-coral text-white hover:bg-[#a22d22] disabled:opacity-60',
+    'bg-teal-bright text-[#05101d] font-bold hover:bg-[#27cbb9] active:bg-[#19b3a2] disabled:bg-white/15 disabled:text-white/45 shadow-[0_10px_28px_-8px_rgb(25_179_162/0.55)]',
+  secondary:
+    'bg-white/[0.07] text-white border border-white/15 backdrop-blur-xl hover:border-white/30 hover:bg-white/[0.12] disabled:text-white/40',
+  ghost: 'text-white/75 hover:bg-white/[0.08] hover:text-white disabled:text-white/35',
+  danger: 'bg-coral-bright text-white hover:bg-coral disabled:opacity-60 shadow-[0_10px_24px_-8px_rgb(238_99_82/0.5)]',
 };
 
 const SIZES: Record<Size, string> = {
-  md: 'min-h-11 px-4 text-[15px] gap-2 rounded-lg',
+  md: 'min-h-11 px-4 text-[15px] gap-2 rounded-xl',
   lg: 'min-h-14 px-6 text-base gap-2.5 rounded-xl',
 };
 
 export function buttonClasses(variant: Variant = 'primary', size: Size = 'md', extra = '') {
   return [
-    'inline-flex items-center justify-center font-semibold transition-colors duration-150 select-none',
+    'inline-flex items-center justify-center font-semibold transition-all duration-200 select-none cursor-pointer',
     'disabled:cursor-not-allowed',
     VARIANTS[variant],
     SIZES[size],
@@ -72,14 +73,20 @@ export function ButtonLink({ variant, size, icon: Icon, children, className = ''
 /** Bölüm başlıklarının üstündeki küçük etiket. */
 export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <p className={`text-[12px] font-bold uppercase tracking-[0.14em] ${/\btext-(?!\[)/.test(className) ? '' : 'text-ink-muted'} ${className}`}>
+    <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${/\btext-(?!\[)/.test(className) ? '' : 'text-teal-bright'} ${className}`}>
       {children}
     </p>
   );
 }
 
 export function Panel({ children, className = '', as: Tag = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' }) {
-  return <Tag className={`rounded-2xl border border-line bg-card ${className}`}>{children}</Tag>;
+  return (
+    <Tag
+      className={`rounded-2xl border border-white/18 bg-white/[0.075] backdrop-blur-2xl shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] ${className}`}
+    >
+      {children}
+    </Tag>
+  );
 }
 
 /** Adresleri tek satırda, eşit aralıklı yazı tipiyle gösterir; uzun adresler kırılır. */

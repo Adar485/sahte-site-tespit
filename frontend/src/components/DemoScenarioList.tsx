@@ -16,16 +16,19 @@ const SCENARIO_TONES: Record<ScenarioKey, { tone: Tone; icon?: LucideIcon }> = {
 
 export function DemoScenarioList({ onPick }: { onPick(url: string): void }) {
   return (
-    <section aria-labelledby="demo-adresleri" className="rounded-2xl border border-line bg-card p-5 sm:p-6">
+    <section
+      aria-labelledby="demo-adresleri"
+      className="rounded-2xl border border-white/12 bg-white/[0.045] p-5 backdrop-blur-2xl shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)] sm:p-6"
+    >
       <Eyebrow>Demo</Eyebrow>
-      <h2 id="demo-adresleri" className="mt-1 text-lg font-bold text-ink">
+      <h2 id="demo-adresleri" className="mt-1 text-lg font-bold text-white">
         Örnek adreslerle deneyin
       </h2>
-      <p className="mt-1 text-[14px] leading-6 text-ink-muted">
+      <p className="mt-1 text-[14px] leading-6 text-white/60">
         Seçtiğiniz adres kutuya yazılır; incelemeyi “Analiz et” ile başlatırsınız.
       </p>
 
-      <ul className="mt-4 divide-y divide-line border-y border-line">
+      <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
         {DEMO_SCENARIOS.map((scenario) => {
           const { tone, icon } = SCENARIO_TONES[scenario.key];
           const style = TONE_STYLES[tone];
@@ -35,19 +38,19 @@ export function DemoScenarioList({ onPick }: { onPick(url: string): void }) {
               <button
                 type="button"
                 onClick={() => onPick(scenario.sampleUrl)}
-                className="group flex min-h-14 w-full items-center gap-3 rounded-md py-2.5 text-left hover:bg-paper sm:px-2"
+                className="group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg py-2.5 text-left transition-colors hover:bg-white/[0.06] sm:px-2"
               >
                 <span className={`inline-flex size-9 shrink-0 items-center justify-center rounded-lg ${style.soft} ${style.text}`}>
                   <Icon aria-hidden className="size-[18px]" strokeWidth={2.25} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-bold text-ink">{scenario.label}</span>
-                  <span className="block truncate font-mono text-[13px] text-ink-muted">{displayUrl(scenario.sampleUrl)}</span>
+                  <span className="block text-[14px] font-bold text-white">{scenario.label}</span>
+                  <span className="block truncate font-mono text-[13px] text-white/55">{displayUrl(scenario.sampleUrl)}</span>
                   <span className="sr-only">. {scenario.description} Adresi kutuya yazar.</span>
                 </span>
                 <CornerDownLeft
                   aria-hidden
-                  className="size-4 shrink-0 text-ink-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                  className="size-4 shrink-0 text-white/55 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                 />
               </button>
             </li>
@@ -55,7 +58,7 @@ export function DemoScenarioList({ onPick }: { onPick(url: string): void }) {
         })}
       </ul>
 
-      <p className="mt-4 text-[13px] leading-5 text-ink-muted">
+      <p className="mt-4 text-[13px] leading-5 text-white/50">
         Listede olmayan bir adres girerseniz, gerçek analiz servisi henüz bağlı olmadığı için servis hatası ekranını görürsünüz.
       </p>
     </section>

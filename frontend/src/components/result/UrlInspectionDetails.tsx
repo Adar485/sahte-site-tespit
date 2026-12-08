@@ -20,7 +20,7 @@ const mono = (value: string) => <UrlText url={value} />;
 export function UrlInspectionDetails({ findings, data }: { findings: Finding[]; data: UrlInspectionData }) {
   const { address, features, unicode, reference } = data;
   const isIp = address.hostType !== 'domain';
-  const missing = <span className="text-ink-muted">{isIp ? 'Uygulanamaz (IP adresi)' : 'Belirlenemedi'}</span>;
+  const missing = <span className="text-white/45">{isIp ? 'Uygulanamaz (IP adresi)' : 'Belirlenemedi'}</span>;
   const optionalNumber = (value: number | null) => (value === null ? missing : formatNumber(value));
   const { query } = address;
 
@@ -52,7 +52,7 @@ export function UrlInspectionDetails({ findings, data }: { findings: Finding[]; 
         />
       </Block>
 
-      <Block title="Ölçülen özellikler" aside={<span className="text-[13px] font-semibold text-ink-muted">Şema sürümü {data.featureSchemaVersion}</span>}>
+      <Block title="Ölçülen özellikler" aside={<span className="text-[13px] font-semibold text-white/50">Şema sürümü {data.featureSchemaVersion}</span>}>
         <Facts
           items={[
             { label: 'Normalleştirilmiş adres uzunluğu', value: `${formatNumber(features.normalizedUrlLength)} karakter` },
@@ -87,7 +87,7 @@ export function UrlInspectionDetails({ findings, data }: { findings: Finding[]; 
             },
           ]}
         />
-        <p className="mt-3 text-[13px] leading-5 text-ink-muted">
+        <p className="mt-3 text-[13px] leading-5 text-white/50">
           Bu kontrol tüm taklit yöntemlerini kapsamaz; örneğin “0” ile “o” ya da “rn” ile “m” benzerliğini yakalamaz.
         </p>
       </Block>
@@ -96,7 +96,7 @@ export function UrlInspectionDetails({ findings, data }: { findings: Finding[]; 
         title="Yazım benzerliği"
         aside={
           reference.collectionVersion && (
-            <span className="text-[13px] font-semibold text-ink-muted">
+            <span className="text-[13px] font-semibold text-white/50">
               Referans listesi {reference.collectionVersion} · {formatNumber(reference.collectionSize)} alan adı
             </span>
           )
@@ -104,25 +104,25 @@ export function UrlInspectionDetails({ findings, data }: { findings: Finding[]; 
       >
         {reference.match ? (
           <div className="space-y-4">
-            <p className="text-[15px] text-ink">
+            <p className="text-[15px] text-white">
               En yakın referans: {mono(reference.match.reference)}
               {reference.match.exactMatch && ' (birebir aynı)'}
             </p>
             <SimilarityMeter label="Levenshtein" match={{ reference: reference.match.reference, score: reference.match.levenshteinSimilarity }} />
             <SimilarityMeter label="Jaro-Winkler" match={{ reference: reference.match.reference, score: reference.match.jaroWinklerSimilarity }} />
-            <p className="text-[13px] leading-5 text-ink-muted">
+            <p className="text-[13px] leading-5 text-white/50">
               Yalnızca alan adının yazım benzerliğidir; risk puanı ya da olasılık değildir. Birebir eşleşme de güvenlik garantisi
               vermez.
             </p>
           </div>
         ) : (
-          <p className="text-[15px] text-ink-muted">
+          <p className="text-[15px] text-white/55">
             {reference.reason ? REFERENCE_REASONS[reference.reason] : 'Karşılaştırma sonucu yok.'}
           </p>
         )}
       </Block>
 
-      <p className="text-[13px] leading-5 text-ink-muted">Bu bölüm yalnızca adres metnine dayanır; DNS, sertifika ve alan adı kaydı incelenmedi.</p>
+      <p className="text-[13px] leading-5 text-white/50">Bu bölüm yalnızca adres metnine dayanır; DNS, sertifika ve alan adı kaydı incelenmedi.</p>
     </div>
   );
 }
