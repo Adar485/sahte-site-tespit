@@ -13,12 +13,48 @@ interface ToneStyle {
 }
 
 export const TONE_STYLES: Record<Tone, ToneStyle> = {
-  low: { icon: Shield, text: 'text-emerald', soft: 'bg-emerald-soft', bright: 'bg-emerald-bright', border: 'border-emerald/30' },
-  suspicious: { icon: ShieldAlert, text: 'text-amber', soft: 'bg-amber-soft', bright: 'bg-amber-bright', border: 'border-amber/30' },
-  high: { icon: ShieldX, text: 'text-coral', soft: 'bg-coral-soft', bright: 'bg-coral-bright', border: 'border-coral/30' },
-  failed: { icon: CircleSlash, text: 'text-ink-soft', soft: 'bg-paper-deep', bright: 'bg-ink-muted', border: 'border-line-strong' },
-  unscored: { icon: ScanSearch, text: 'text-ink-soft', soft: 'bg-paper-deep', bright: 'bg-ink-muted', border: 'border-line-strong' },
-  pending: { icon: Clock, text: 'text-blue-strong', soft: 'bg-blue-soft', bright: 'bg-blue', border: 'border-blue/30' },
+  low: {
+    icon: Shield,
+    text: 'text-emerald-300',
+    soft: 'bg-emerald-500/15 border border-emerald-400/25',
+    bright: 'bg-emerald-400',
+    border: 'border-emerald-400/30',
+  },
+  suspicious: {
+    icon: ShieldAlert,
+    text: 'text-amber-300',
+    soft: 'bg-amber-500/15 border border-amber-400/25',
+    bright: 'bg-amber-400',
+    border: 'border-amber-400/30',
+  },
+  high: {
+    icon: ShieldX,
+    text: 'text-rose-300',
+    soft: 'bg-rose-500/15 border border-rose-400/25',
+    bright: 'bg-rose-500',
+    border: 'border-rose-400/30',
+  },
+  failed: {
+    icon: CircleSlash,
+    text: 'text-slate-300',
+    soft: 'bg-white/[0.07] border border-white/15',
+    bright: 'bg-slate-400',
+    border: 'border-white/15',
+  },
+  unscored: {
+    icon: ScanSearch,
+    text: 'text-slate-300',
+    soft: 'bg-white/[0.07] border border-white/15',
+    bright: 'bg-slate-400',
+    border: 'border-white/15',
+  },
+  pending: {
+    icon: Clock,
+    text: 'text-sky-300',
+    soft: 'bg-sky-500/15 border border-sky-400/25',
+    bright: 'bg-sky-400',
+    border: 'border-sky-400/30',
+  },
 };
 
 /**

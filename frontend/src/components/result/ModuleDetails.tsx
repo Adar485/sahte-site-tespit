@@ -29,7 +29,7 @@ function SimilarityBlock({ title, matches, emptyText }: { title: string; matches
           <SimilarityNote />
         </div>
       ) : (
-        <p className="text-[15px] text-ink-muted">{emptyText}</p>
+        <p className="text-[15px] text-white/55">{emptyText}</p>
       )}
     </Block>
   );
@@ -45,7 +45,7 @@ export function ModuleUnavailable({ module, assessed = true }: { module: ModuleR
       title={isSkipped ? `${MODULE_LABELS[module.key]} çalıştırılmadı` : module.summary}
     >
       <p>{module.unavailableReason ?? 'Bu bölüm için veri alınamadı.'}</p>
-      <p className="mt-2 text-[14px] text-ink-muted">
+      <p className="mt-2 text-[14px] text-white/50">
         {assessed ? 'Genel değerlendirme, yalnızca tamamlanan bölümlerin bulgularıyla yapıldı.' : 'Genel risk değerlendirmesi henüz yapılmadı.'}
       </p>
     </StatePanel>
@@ -76,7 +76,7 @@ export function UrlDetails({ module }: { module: UrlModuleResult }) {
                   label: 'Bağlantı',
                   value: (
                     <span className="inline-flex items-center gap-1.5">
-                      {data.usesHttps ? <Lock aria-hidden className="size-4 text-ink-soft" /> : <LockOpen aria-hidden className="size-4 text-amber" />}
+                      {data.usesHttps ? <Lock aria-hidden className="size-4 text-teal-bright" /> : <LockOpen aria-hidden className="size-4 text-amber-300" />}
                       {data.usesHttps ? 'HTTPS (şifreli)' : 'HTTP (şifresiz)'}
                     </span>
                   ),
@@ -86,21 +86,21 @@ export function UrlDetails({ module }: { module: UrlModuleResult }) {
             />
           </Block>
 
-          <Block title="Yönlendirme zinciri" aside={<span className="text-[13px] font-semibold text-ink-muted">{data.redirectChain.length ? `${data.redirectChain.length - 1} yönlendirme` : 'Yönlendirme yok'}</span>}>
+          <Block title="Yönlendirme zinciri" aside={<span className="text-[13px] font-semibold text-white/50">{data.redirectChain.length ? `${data.redirectChain.length - 1} yönlendirme` : 'Yönlendirme yok'}</span>}>
             {data.redirectChain.length ? (
               <ol className="space-y-1">
                 {data.redirectChain.map((url, index) => (
                   <li key={`${url}-${index}`}>
-                    {index > 0 && <ArrowDown aria-hidden className="mb-1 ml-3 size-4 text-ink-muted" />}
-                    <div className="flex items-baseline gap-3 rounded-lg border border-line bg-paper px-3 py-2">
-                      <span className="shrink-0 text-[12px] font-bold text-ink-muted">{index === 0 ? 'Başlangıç' : index === data.redirectChain.length - 1 ? 'Son' : `${index}.`}</span>
-                      <UrlText url={displayUrl(url)} className="text-[14px] text-ink" />
+                    {index > 0 && <ArrowDown aria-hidden className="mb-1 ml-3 size-4 text-white/45" />}
+                    <div className="flex items-baseline gap-3 rounded-lg border border-white/12 bg-black/35 px-3 py-2">
+                      <span className="shrink-0 text-[12px] font-bold text-white/50">{index === 0 ? 'Başlangıç' : index === data.redirectChain.length - 1 ? 'Son' : `${index}.`}</span>
+                      <UrlText url={displayUrl(url)} className="text-[14px] text-white" />
                     </div>
                   </li>
                 ))}
               </ol>
             ) : (
-              <p className="text-[15px] text-ink-muted">Adres doğrudan açıldı; başka bir adrese yönlendirilmedi.</p>
+              <p className="text-[15px] text-white/55">Adres doğrudan açıldı; başka bir adrese yönlendirilmedi.</p>
             )}
           </Block>
 
@@ -120,25 +120,25 @@ export function UrlDetails({ module }: { module: UrlModuleResult }) {
 function Screenshot({ data, pageUrl }: { data: NonNullable<VisualModuleResult['data']>; pageUrl: string | null }) {
   return (
     <figure>
-      <div className="overflow-hidden rounded-xl border border-line-strong bg-white">
-        <div className="flex items-center gap-2 border-b border-line bg-paper-deep px-3 py-2" aria-hidden>
+      <div className="overflow-hidden rounded-xl border border-white/15 bg-black/50">
+        <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.05] px-3 py-2" aria-hidden>
           <span className="flex gap-1.5">
-            <span className="size-2.5 rounded-full bg-line-strong" />
-            <span className="size-2.5 rounded-full bg-line-strong" />
-            <span className="size-2.5 rounded-full bg-line-strong" />
+            <span className="size-2.5 rounded-full bg-white/25" />
+            <span className="size-2.5 rounded-full bg-white/25" />
+            <span className="size-2.5 rounded-full bg-white/25" />
           </span>
-          {pageUrl && <span className="ml-2 min-w-0 truncate rounded-md bg-card px-2 py-0.5 font-mono text-[12px] text-ink-muted">{displayUrl(pageUrl)}</span>}
+          {pageUrl && <span className="ml-2 min-w-0 truncate rounded-md bg-black/40 px-2 py-0.5 font-mono text-[12px] text-white/65">{displayUrl(pageUrl)}</span>}
         </div>
         {data.screenshotUrl ? (
-          <img src={data.screenshotUrl} alt={data.screenshotAlt} loading="lazy" width={1366} height={768} className="block aspect-[1366/768] w-full object-cover object-top" />
+          <img src={data.screenshotUrl} alt={data.screenshotAlt} loading="lazy" width={1366} height={768} className="block aspect-[1366/768] w-full bg-white object-cover object-top" />
         ) : (
-          <div className="flex aspect-[1366/768] flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,var(--color-paper)_0_12px,var(--color-paper-deep)_12px_24px)] p-6 text-center">
-            <ImageOff aria-hidden className="size-8 text-ink-muted" />
-            <p className="text-[15px] font-bold text-ink">Ekran görüntüsü yok</p>
+          <div className="flex aspect-[1366/768] flex-col items-center justify-center gap-2 bg-black/40 p-6 text-center">
+            <ImageOff aria-hidden className="size-8 text-white/45" />
+            <p className="text-[15px] font-bold text-white">Ekran görüntüsü yok</p>
           </div>
         )}
       </div>
-      <figcaption className="mt-2 text-[13px] text-ink-muted">
+      <figcaption className="mt-2 text-[13px] text-white/50">
         {data.screenshotUrl ? `Güvenli ortamda alınan ekran görüntüsü · ${data.viewport}` : 'Bu analizde ekran görüntüsü alınamadı.'}
       </figcaption>
     </figure>
@@ -148,7 +148,7 @@ function Screenshot({ data, pageUrl }: { data: NonNullable<VisualModuleResult['d
 export function VisualDetails({ module, pageUrl, assessed }: { module: VisualModuleResult; pageUrl: string | null; assessed?: boolean }) {
   if (module.status !== 'completed' || !module.data) {
     return (
-      <div className="rounded-xl border-2 border-dashed border-line-strong bg-[repeating-linear-gradient(135deg,var(--color-paper)_0_12px,var(--color-card)_12px_24px)] p-5 sm:p-7">
+      <div className="rounded-xl border border-dashed border-white/20 bg-black/25 p-5 sm:p-7">
         <ModuleUnavailable module={module} assessed={assessed} />
       </div>
     );
@@ -166,7 +166,7 @@ export function VisualDetails({ module, pageUrl, assessed }: { module: VisualMod
               { label: 'Görüntü boyutu', value: `${data.embedding.imageWidth} × ${data.embedding.imageHeight}` },
               { label: 'Normalizasyon', value: data.embedding.normalized ? 'L2' : 'Yok' },
             ]} />
-            <p className="mt-3 text-[13px] text-ink-muted">Görüntü kırpılmadan 224 × 224 alana sığdırılır. Bu özellikler tek başına güvenlik kararı vermez.</p>
+            <p className="mt-3 text-[13px] text-white/50">Görüntü kırpılmadan 224 × 224 alana sığdırılır. Bu özellikler tek başına güvenlik kararı vermez.</p>
           </Block>
         )}
         <SimilarityBlock
@@ -187,11 +187,11 @@ export function VisualDetails({ module, pageUrl, assessed }: { module: VisualMod
 /* ------------------------------------------------------------------ */
 
 const PHRASE_STYLES: Record<KeyPhrase['category'], string> = {
-  urgency: 'bg-amber-soft text-amber border-amber/25',
-  credentials: 'bg-coral-soft text-coral border-coral/25',
-  payment: 'bg-coral-soft text-coral border-coral/25',
-  reward: 'bg-amber-soft text-amber border-amber/25',
-  neutral: 'bg-paper-deep text-ink-soft border-line-strong',
+  urgency: 'bg-amber-500/15 text-amber-200 border-amber-400/30',
+  credentials: 'bg-rose-500/15 text-rose-200 border-rose-400/30',
+  payment: 'bg-rose-500/15 text-rose-200 border-rose-400/30',
+  reward: 'bg-amber-500/15 text-amber-200 border-amber-400/30',
+  neutral: 'bg-white/[0.06] text-white/80 border-white/15',
 };
 
 export function TextDetails({ module, assessed }: { module: TextModuleResult; assessed?: boolean }) {
@@ -199,11 +199,11 @@ export function TextDetails({ module, assessed }: { module: TextModuleResult; as
   const data = module.data;
   return (
     <div className="space-y-6">
-      <Block title="Sayfadaki metinden alıntı" aside={<span className="text-[13px] font-semibold text-ink-muted">{data.language} · {formatNumber(data.wordCount)} kelime</span>}>
+      <Block title="Sayfadaki metinden alıntı" aside={<span className="text-[13px] font-semibold text-white/50">{data.language} · {formatNumber(data.wordCount)} kelime</span>}>
         {data.excerpt ? (
-          <blockquote className="border-l-4 border-line-strong bg-paper py-3 pl-4 pr-3 text-[16px] leading-7 text-ink">“{data.excerpt}”</blockquote>
+          <blockquote className="rounded-r-xl border-l-4 border-teal-bright/60 bg-black/35 py-3 pl-4 pr-3 text-[16px] leading-7 text-white/90">“{data.excerpt}”</blockquote>
         ) : (
-          <p className="text-[15px] text-ink-muted">Sayfada okunabilir metin bulunamadı.</p>
+          <p className="text-[15px] text-white/55">Sayfada okunabilir metin bulunamadı.</p>
         )}
       </Block>
 
@@ -218,7 +218,7 @@ export function TextDetails({ module, assessed }: { module: TextModuleResult; as
             ))}
           </ul>
         ) : (
-          <p className="text-[15px] text-ink-muted">Dikkat çeken bir ifade bulunmadı.</p>
+          <p className="text-[15px] text-white/55">Dikkat çeken bir ifade bulunmadı.</p>
         )}
       </Block>
 
@@ -240,10 +240,10 @@ export function TextDetails({ module, assessed }: { module: TextModuleResult; as
             { label: 'İşlenen parça', value: `${data.embedding.chunkCount}` },
             { label: 'İşlenen token', value: `${data.embedding.processedTokenCount}` },
           ]} />
-          {data.embedding.truncated && <p className="mt-3 text-[14px] text-ink-muted">Uzun metnin yalnızca bir bölümü modellendi. İstatistikler kaydedilen metnin tamamına aittir.</p>}
+          {data.embedding.truncated && <p className="mt-3 text-[14px] text-white/50">Uzun metnin yalnızca bir bölümü modellendi. İstatistikler kaydedilen metnin tamamına aittir.</p>}
         </Block>
       )}
-      {data.embeddingError && <Block title="Anlamsal vektör durumu"><p className="text-[15px] text-ink-muted">{data.embeddingError}</p></Block>}
+      {data.embeddingError && <Block title="Anlamsal vektör durumu"><p className="text-[15px] text-white/55">{data.embeddingError}</p></Block>}
       <SimilarityBlock title="Metin benzerliği" matches={data.closestMatch ? [data.closestMatch] : []}
         emptyText={data.reference?.status === 'unavailable' ? 'Referans metin deposu henüz yapılandırılmadı; metin benzerliği hesaplanmadı.' : 'Metin, bilinen sayfalarla belirgin bir benzerlik göstermiyor.'} />
 
@@ -261,29 +261,29 @@ export function HtmlDetails({ module, assessed }: { module: HtmlModuleResult; as
   const data = module.data;
   return (
     <div className="space-y-6">
-      <Block title="Yapı sinyalleri" aside={<span className="text-[13px] text-ink-muted">Sayfa başlığı: <span className="font-semibold text-ink-soft">{data.title ?? 'yok'}</span></span>}>
-        <div className="overflow-x-auto rounded-xl border border-line">
+      <Block title="Yapı sinyalleri" aside={<span className="text-[13px] text-white/50">Sayfa başlığı: <span className="font-semibold text-white/80">{data.title ?? 'yok'}</span></span>}>
+        <div className="overflow-x-auto rounded-xl border border-white/12 bg-black/30">
           <table className="w-full text-left text-[15px]">
             <caption className="sr-only">HTML yapısında incelenen sinyaller</caption>
-            <thead className="bg-paper text-[13px] text-ink-muted">
+            <thead className="bg-white/[0.05] text-[13px] text-white/60">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-bold">Sinyal</th>
                 <th scope="col" className="px-4 py-2.5 font-bold">Değer</th>
                 <th scope="col" className="px-4 py-2.5 font-bold">Durum</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-white/10">
               {data.signals.map((signal) => (
                 <tr key={signal.label}>
-                  <th scope="row" className="px-4 py-3 font-semibold text-ink">{signal.label}</th>
-                  <td className="px-4 py-3 font-mono text-[14px] text-ink-soft break-all">{signal.value}</td>
+                  <th scope="row" className="px-4 py-3 font-semibold text-white">{signal.label}</th>
+                  <td className="px-4 py-3 font-mono text-[14px] text-white/80 break-all">{signal.value}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     {signal.flagged ? (
-                      <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-amber">
+                      <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-amber-300">
                         <Flag aria-hidden className="size-4" /> Dikkat
                       </span>
                     ) : (
-                      <span className="text-[13px] font-semibold text-ink-muted">Gözlem</span>
+                      <span className="text-[13px] font-semibold text-white/50">Gözlem</span>
                     )}
                   </td>
                 </tr>
@@ -299,7 +299,7 @@ export function HtmlDetails({ module, assessed }: { module: HtmlModuleResult; as
             { label: 'Saklanan düğüm', value: formatNumber(data.structure.storedNodeCount) },
             { label: 'Yapı kapsamı', value: data.structure.truncated ? 'Sınırlandırılmış yapı' : 'İncelenen yapının tamamı' },
           ]} />
-          <p className="mt-3 text-[14px] text-ink-muted">Etiket ağacı karşılaştırma için kaydedildi. Form ve bağlantı gözlemleri JavaScript ile yapılan tüm gönderimleri kapsamaz.</p>
+          <p className="mt-3 text-[14px] text-white/50">Etiket ağacı karşılaştırma için kaydedildi. Form ve bağlantı gözlemleri JavaScript ile yapılan tüm gönderimleri kapsamaz.</p>
         </Block>
       )}
       <SimilarityBlock title="Yapısal benzerlik" matches={data.closestMatch ? [data.closestMatch] : []}

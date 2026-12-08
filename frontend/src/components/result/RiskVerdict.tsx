@@ -1,8 +1,13 @@
 import { CircleDashed, Lightbulb } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { DEFAULT_RECOMMENDATIONS, MODULE_ORDER, RISK_LABELS } from '../../lib/labels';
 import type { AnalysisResult, RiskAssessment, RiskLevel } from '../../types/analysis';
 import { TONE_STYLES } from '../risk';
 import { Eyebrow } from '../ui';
+
+const RiskCore3DCanvas = lazy(() =>
+  import('../analysis3d/AnalysisStage3DCanvas').then((mod) => ({ default: mod.RiskCore3DCanvas })),
+);
 
 const BANDS: Array<{ level: RiskLevel; label: string; from: number; to: number }> = [
   { level: 'low', label: 'Düşük', from: 0, to: 39 },
@@ -15,14 +20,14 @@ function RiskScale({ risk }: { risk: RiskAssessment }) {
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[13px] font-bold text-ink-soft">Risk puanı</p>
-        <p className="tabular-nums text-ink">
+        <p className="text-[13px] font-bold text-white/75">Risk puanı</p>
+        <p className="tabular-nums text-white">
           {score === null ? (
-            <span className="text-[15px] font-semibold text-ink-muted">Puan yok</span>
+            <span className="text-[15px] font-semibold text-white/50">Puan yok</span>
           ) : (
             <>
               <span className="text-3xl font-extrabold tracking-tight">{score}</span>
-              <span className="text-[15px] font-semibold text-ink-muted"> / 100</span>
+              <span className="text-[15px] font-semibold text-white/50"> / 100</span>
             </>
           )}
         </p>
@@ -37,8 +42,8 @@ function RiskScale({ risk }: { risk: RiskAssessment }) {
             const active = band.level === risk.level;
             return (
               <div key={band.level} className="flex-1" style={{ flexGrow: band.to - band.from + 1 }}>
-                <div className={`h-2.5 rounded-full ${active ? TONE_STYLES[band.level].bright : 'bg-line'}`} />
-                <p className={`mt-1.5 text-[12px] font-semibold ${active ? TONE_STYLES[band.level].text : 'text-ink-muted'}`}>{band.label}</p>
+                <div className={`h-2.5 rounded-full ${active ? TONE_STYLES[band.level].bright : 'bg-white/12'}`} />
+                <p className={`mt-1.5 text-[12px] font-semibold ${active ? TONE_STYLES[band.level].text : 'text-white/45'}`}>{band.label}</p>
               </div>
             );
           })}
@@ -46,12 +51,12 @@ function RiskScale({ risk }: { risk: RiskAssessment }) {
         {score !== null && (
           <span
             aria-hidden
-            className="absolute -top-1 h-[18px] w-1.5 -translate-x-1/2 rounded-full border-2 border-card bg-ink"
+            className="absolute -top-1 h-[18px] w-1.5 -translate-x-1/2 rounded-full border-2 border-[#081222] bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]"
             style={{ left: `${score}%` }}
           />
         )}
       </div>
-      <p className="mt-3 text-[13px] leading-5 text-ink-muted">
+      <p className="mt-3 text-[13px] leading-5 text-white/55">
         Risk puanı tüm bölümlerin bulgularını birleştirir. Aşağıdaki benzerlik puanlarından ayrıdır ve bir olasılık değildir.
       </p>
     </div>
@@ -71,9 +76,12 @@ export function RiskVerdict({ result, risk }: { result: AnalysisResult; risk: Ri
   const partial = partialNote(result);
 
   return (
-    <section aria-labelledby="genel-sonuc" className={`overflow-hidden rounded-2xl border bg-card ${style.border}`}>
+    <section
+      aria-labelledby="genel-sonuc"
+      className={`overflow-hidden rounded-2xl border bg-white/[0.045] backdrop-blur-2xl shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)] ${style.border}`}
+    >
       <div className={`h-1.5 ${style.bright}`} aria-hidden />
-      <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_320px] lg:gap-12">
+      <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_330px] lg:gap-10">
         <div>
           <Eyebrow>Genel değerlendirme</Eyebrow>
           <div className="mt-3 flex items-start gap-4">
@@ -85,27 +93,32 @@ export function RiskVerdict({ result, risk }: { result: AnalysisResult; risk: Ri
                 {RISK_LABELS[risk.level]}
               </h1>
               {partial && (
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-paper px-2 py-1 text-[13px] font-semibold text-ink-soft">
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[13px] font-semibold text-white/80">
                   <CircleDashed aria-hidden className="size-4" />
                   Kısmi analiz: {partial}
                 </p>
               )}
             </div>
           </div>
-          {risk.summary && <p className="mt-5 max-w-2xl text-[17px] leading-7 text-ink">{risk.summary}</p>}
+          {risk.summary && <p className="mt-5 max-w-2xl text-[17px] leading-7 text-white/90">{risk.summary}</p>}
 
-          <div className="mt-5 flex max-w-2xl gap-3 rounded-xl bg-paper p-4">
-            <Lightbulb aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-soft" />
+          <div className="mt-5 flex max-w-2xl gap-3 rounded-xl border border-white/10 bg-black/30 p-4">
+            <Lightbulb aria-hidden className="mt-0.5 size-5 shrink-0 text-teal-bright" />
             <div>
-              <p className="text-[14px] font-bold text-ink">Ne yapmalısınız?</p>
-              <p className="mt-0.5 text-[15px] leading-6 text-ink-soft">
+              <p className="text-[14px] font-bold text-white">Ne yapmalısınız?</p>
+              <p className="mt-0.5 text-[15px] leading-6 text-white/75">
                 {risk.recommendation ?? DEFAULT_RECOMMENDATIONS[risk.level]}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-1">
+        <div className="flex flex-col justify-between gap-4 border-t border-white/10 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1">
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-black/30">
+            <Suspense fallback={<div className="h-44" />}>
+              <RiskCore3DCanvas level={risk.level} />
+            </Suspense>
+          </div>
           <RiskScale risk={risk} />
         </div>
       </div>

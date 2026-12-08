@@ -55,22 +55,22 @@ export const UrlForm = forwardRef<UrlFormHandle, UrlFormProps>(function UrlForm(
   }
 
   const frameState = submitting
-    ? 'border-line-strong bg-paper-deep'
+    ? 'border-white/15 bg-white/[0.04]'
     : showError
-      ? 'border-coral bg-white focus-within:shadow-[0_0_0_4px_rgb(191_55_42/0.15)]'
-      : 'border-ink/80 bg-white focus-within:border-teal focus-within:shadow-[0_0_0_4px_rgb(11_125_114/0.16)]';
+      ? 'border-rose-400/70 bg-black/45 focus-within:shadow-[0_0_0_4px_rgb(238_99_82/0.2)]'
+      : 'border-white/20 bg-black/40 focus-within:border-teal-bright focus-within:shadow-[0_0_0_4px_rgb(25_179_162/0.2)]';
 
   return (
     <form onSubmit={handleSubmit} noValidate aria-busy={submitting}>
-      <label htmlFor={inputId} className="mb-2.5 block text-[15px] font-bold text-ink">
+      <label htmlFor={inputId} className="mb-2.5 block text-[14px] font-bold tracking-wide text-white/85">
         İncelenecek web adresi
       </label>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-        <div className={`group relative flex flex-1 items-center rounded-xl border-2 transition-[border-color,box-shadow] ${frameState}`}>
+        <div className={`group relative flex flex-1 items-center rounded-xl border transition-[border-color,box-shadow] ${frameState}`}>
           <Globe
             aria-hidden
-            className={`pointer-events-none absolute left-4 size-5 ${showError ? 'text-coral' : 'text-ink-muted group-focus-within:text-teal'}`}
+            className={`pointer-events-none absolute left-4 size-5 ${showError ? 'text-rose-400' : 'text-white/45 group-focus-within:text-teal-bright'}`}
           />
           <input
             ref={inputRef}
@@ -91,7 +91,7 @@ export const UrlForm = forwardRef<UrlFormHandle, UrlFormProps>(function UrlForm(
               setValue(event.target.value);
               onChange?.();
             }}
-            className="h-16 w-full min-w-0 rounded-xl bg-transparent pl-12 pr-12 font-mono text-[16px] text-ink outline-none placeholder:font-sans placeholder:text-ink-muted/80 focus-visible:outline-none disabled:cursor-not-allowed disabled:text-ink-muted sm:text-lg"
+            className="h-15 w-full min-w-0 rounded-xl bg-transparent pl-12 pr-12 font-mono text-[16px] text-white outline-none placeholder:font-sans placeholder:text-white/35 focus-visible:outline-none disabled:cursor-not-allowed disabled:text-white/45 sm:text-lg"
           />
           {value && !submitting && (
             <button
@@ -102,7 +102,7 @@ export const UrlForm = forwardRef<UrlFormHandle, UrlFormProps>(function UrlForm(
                 onChange?.();
                 inputRef.current?.focus();
               }}
-              className="absolute right-2 inline-flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-paper-deep hover:text-ink"
+              className="absolute right-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-white/55 hover:bg-white/10 hover:text-white"
             >
               <X aria-hidden className="size-5" />
               <span className="sr-only">Adresi temizle</span>
@@ -110,27 +110,27 @@ export const UrlForm = forwardRef<UrlFormHandle, UrlFormProps>(function UrlForm(
           )}
         </div>
 
-        <Button type="submit" size="lg" loading={submitting} className="h-16 text-[17px] sm:min-w-44">
+        <Button type="submit" size="lg" loading={submitting} className="h-15 text-[16px] sm:min-w-44">
           {submitting ? 'Başlatılıyor…' : 'Analiz et'}
           {!submitting && <ArrowRight aria-hidden className="size-5" strokeWidth={2.25} />}
         </Button>
       </div>
 
-      <p id={helpId} className="mt-3 text-[14px] leading-6 text-ink-muted">
-        E-postada, mesajda ya da reklamda gördüğünüz bağlantıyı yapıştırın. Başına <span className="font-mono">https://</span>{' '}
+      <p id={helpId} className="mt-3 text-[13px] leading-6 text-white/55">
+        E-postada, mesajda ya da reklamda gördüğünüz bağlantıyı yapıştırın. Başına <span className="font-mono text-white/80">https://</span>{' '}
         yazmanız gerekmez.
       </p>
 
       <div id={messageId} aria-live="polite" className="min-h-8">
         {showError && !result.ok && (
-          <p className="mt-2 flex items-start gap-2 text-[14px] font-semibold leading-6 text-coral">
+          <p className="mt-2 flex items-start gap-2 text-[14px] font-semibold leading-6 text-rose-300">
             <AlertCircle aria-hidden className="mt-1 size-4 shrink-0" />
             {validationMessage(result)}
           </p>
         )}
         {showNormalized && result.ok && !submitting && (
-          <p className="mt-2 text-[14px] leading-6 text-ink-soft">
-            Adres <span className="font-mono font-semibold break-all text-teal-strong">{result.url}</span> olarak incelenecek.
+          <p className="mt-2 text-[14px] leading-6 text-white/70">
+            Adres <span className="font-mono font-semibold break-all text-teal-bright">{result.url}</span> olarak incelenecek.
           </p>
         )}
       </div>

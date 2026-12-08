@@ -14,9 +14,9 @@ interface StatePanelProps {
 }
 
 const TONES = {
-  neutral: 'bg-paper-deep text-ink-soft',
-  warning: 'bg-amber-soft text-amber',
-  danger: 'bg-coral-soft text-coral',
+  neutral: 'bg-white/[0.08] border border-white/12 text-white/80',
+  warning: 'bg-amber-500/15 border border-amber-400/25 text-amber-300',
+  danger: 'bg-rose-500/15 border border-rose-400/25 text-rose-300',
 };
 
 /** Boş durumlar, hata ve uyarı mesajları için ortak gövde. */
@@ -36,8 +36,8 @@ export function StatePanel({
         <Icon aria-hidden className="size-6" strokeWidth={2} />
       </span>
       <div className="min-w-0 flex-1">
-        <Heading className="text-lg font-bold text-ink">{title}</Heading>
-        {children && <div className="mt-1.5 max-w-prose text-[15px] leading-6 text-ink-soft">{children}</div>}
+        <Heading className="text-lg font-bold text-white">{title}</Heading>
+        {children && <div className="mt-1.5 max-w-prose text-[15px] leading-6 text-white/75">{children}</div>}
         {actions && <div className="mt-4 flex flex-wrap gap-2.5">{actions}</div>}
       </div>
     </div>

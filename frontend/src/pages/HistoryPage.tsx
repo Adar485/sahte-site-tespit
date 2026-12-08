@@ -91,15 +91,15 @@ export function HistoryPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Eyebrow>Geçmiş</Eyebrow>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.02em] text-ink sm:text-4xl">Analiz geçmişi</h1>
-          <p className="mt-2 max-w-xl text-[15px] leading-6 text-ink-soft">
+          <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">Analiz geçmişi</h1>
+          <p className="mt-2 max-w-xl text-[15px] leading-6 text-white/70">
             {isDemoMode
               ? 'Demo modu: örnek analizler yalnızca bu tarayıcıda saklanır.'
               : 'Analiz servisinde kayıtlı analizler. En yeni kayıtlar en üstte gösterilir.'}
           </p>
         </div>
         {analysisService.clearHistory && counts.all > 0 && (
-          <Button variant="ghost" icon={Trash2} onClick={() => setPendingDelete({ kind: 'all' })} className="self-start text-coral hover:text-coral sm:self-auto">
+          <Button variant="ghost" icon={Trash2} onClick={() => setPendingDelete({ kind: 'all' })} className="self-start text-rose-300 hover:text-rose-200 sm:self-auto">
             Geçmişi temizle
           </Button>
         )}
@@ -110,7 +110,7 @@ export function HistoryPage() {
       </p>
 
       {actionError && (
-        <div className="mt-6 rounded-2xl border border-amber/30 bg-amber-soft/50 p-5">
+        <div className="mt-6 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-5 backdrop-blur-xl">
           <StatePanel
             alert
             tone="warning"
@@ -144,8 +144,8 @@ export function HistoryPage() {
           </StatePanel>
         </Panel>
       ) : page === null ? (
-        <p role="status" className="mt-10 flex items-center gap-3 text-ink-soft">
-          <Loader2 aria-hidden className="size-5 motion-safe:animate-spin" />
+        <p role="status" className="mt-10 flex items-center gap-3 text-white/70">
+          <Loader2 aria-hidden className="size-5 text-teal-bright motion-safe:animate-spin" />
           Geçmiş yükleniyor…
         </p>
       ) : historyIsEmpty ? (
@@ -176,7 +176,7 @@ export function HistoryPage() {
               <label htmlFor="gecmis-ara" className="sr-only">
                 Geçmişte adres ara
               </label>
-              <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ink-muted" />
+              <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-white/45" />
               <input
                 id="gecmis-ara"
                 type="search"
@@ -185,13 +185,13 @@ export function HistoryPage() {
                 placeholder="Adres ara"
                 autoComplete="off"
                 spellCheck={false}
-                className="h-12 w-full rounded-xl border-2 border-line-strong bg-white pl-10 pr-11 text-[15px] text-ink outline-none placeholder:text-ink-muted/80 focus:border-teal focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 w-full rounded-xl border border-white/15 bg-black/40 pl-10 pr-11 text-[15px] text-white backdrop-blur-xl outline-none placeholder:text-white/40 focus:border-teal-bright focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => updateParam('ara', '', '')}
-                  className="absolute right-1 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted hover:bg-paper-deep hover:text-ink"
+                  className="absolute right-1 top-1/2 inline-flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-white/55 hover:bg-white/10 hover:text-white"
                 >
                   <X aria-hidden className="size-[18px]" />
                   <span className="sr-only">Aramayı temizle</span>
@@ -208,9 +208,11 @@ export function HistoryPage() {
                     <label
                       key={item}
                       className={[
-                        'relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors',
-                        'has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue',
-                        selected ? 'border-ink bg-ink text-white' : 'border-line-strong bg-card text-ink-soft hover:border-ink/50',
+                        'relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] font-semibold backdrop-blur-xl transition-all',
+                        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-bright',
+                        selected
+                          ? 'border-white bg-white text-[#07101f]'
+                          : 'border-white/15 bg-white/[0.05] text-white/75 hover:border-white/30 hover:bg-white/[0.1]',
                       ].join(' ')}
                     >
                       <input
@@ -222,7 +224,7 @@ export function HistoryPage() {
                         className="sr-only"
                       />
                       {FILTER_LABELS[item]}
-                      <span className={`tabular-nums text-[13px] ${selected ? 'text-white/75' : 'text-ink-muted'}`}>{counts[item]}</span>
+                      <span className={`tabular-nums text-[13px] ${selected ? 'text-[#07101f]/70' : 'text-white/50'}`}>{counts[item]}</span>
                     </label>
                   );
                 })}
@@ -230,8 +232,8 @@ export function HistoryPage() {
             </fieldset>
           </div>
 
-          <p className="mt-5 flex items-center gap-2 text-[14px] text-ink-muted" aria-live="polite">
-            {isLoading && <Loader2 aria-hidden className="size-4 motion-safe:animate-spin" />}
+          <p className="mt-5 flex items-center gap-2 text-[14px] text-white/55" aria-live="polite">
+            {isLoading && <Loader2 aria-hidden className="size-4 text-teal-bright motion-safe:animate-spin" />}
             {page.total === counts.all ? `${counts.all} kayıt` : `${counts.all} kayıttan ${page.total} tanesi gösteriliyor`}
             {items.length < page.total && ` (ilk ${items.length})`}
           </p>
@@ -253,7 +255,7 @@ export function HistoryPage() {
           ) : (
             <ul
               aria-busy={isLoading}
-              className={`mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card transition-opacity ${isLoading ? 'opacity-60' : ''}`}
+              className={`mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/12 bg-white/[0.045] backdrop-blur-2xl transition-opacity ${isLoading ? 'opacity-60' : ''}`}
             >
               {items.map((entry) => (
                 <HistoryRow key={entry.id} entry={entry} onDelete={() => setPendingDelete({ kind: 'one', entry })} />
@@ -284,12 +286,12 @@ export function HistoryPage() {
 function HistoryRow({ entry, onDelete }: { entry: HistoryEntry; onDelete(): void }) {
   const redirected = entry.finalUrl && isDifferentAddress(entry.submittedUrl, entry.finalUrl);
   return (
-    <li className="group relative flex items-center gap-3 px-4 py-4 transition-colors hover:bg-paper sm:gap-5 sm:px-6">
+    <li className="group relative flex items-center gap-3 px-4 py-4 transition-colors hover:bg-white/[0.06] sm:gap-5 sm:px-6">
       <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[150px_minmax(0,1fr)_130px] sm:items-center sm:gap-5">
         <div className="flex flex-wrap items-center gap-1.5 sm:order-none">
           <RiskTag tone={toneOf(entry.riskLevel, entry.status)} />
           {entry.status === 'partial' && entry.riskLevel && (
-            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-ink-muted">
+            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-white/55">
               <CircleDashed aria-hidden className="size-3.5" /> Kısmi
             </span>
           )}
@@ -298,13 +300,13 @@ function HistoryRow({ entry, onDelete }: { entry: HistoryEntry; onDelete(): void
         <div className="min-w-0">
           <Link
             to={`/analiz/${encodeURIComponent(entry.id)}`}
-            className="block truncate font-mono text-[15px] font-semibold text-ink after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none group-has-[a:focus-visible]:underline"
+            className="block truncate font-mono text-[15px] font-semibold text-white after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none group-has-[a:focus-visible]:underline"
           >
             {displayUrl(entry.submittedUrl)}
             <span className="sr-only"> analiz sonucunu aç</span>
           </Link>
           {redirected && (
-            <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[13px] text-ink-muted">
+            <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[13px] text-white/55">
               <ArrowRight aria-hidden className="size-3.5 shrink-0" />
               <span className="sr-only">Son adres: </span>
               <span className="truncate font-mono">{displayUrl(entry.finalUrl!)}</span>
@@ -312,7 +314,7 @@ function HistoryRow({ entry, onDelete }: { entry: HistoryEntry; onDelete(): void
           )}
         </div>
 
-        <p className="text-[13px] text-ink-muted sm:text-right">
+        <p className="text-[13px] text-white/55 sm:text-right">
           <time dateTime={entry.analyzedAt}>
             {formatShortDate(entry.analyzedAt)} · {formatTime(entry.analyzedAt)}
           </time>
@@ -322,12 +324,12 @@ function HistoryRow({ entry, onDelete }: { entry: HistoryEntry; onDelete(): void
       <button
         type="button"
         onClick={onDelete}
-        className="relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-coral-soft hover:text-coral"
+        className="relative z-10 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/50 hover:bg-rose-500/15 hover:text-rose-300"
       >
         <Trash2 aria-hidden className="size-[18px]" />
         <span className="sr-only">{displayUrl(entry.submittedUrl)} kaydını sil</span>
       </button>
-      <ChevronRight aria-hidden className="hidden size-5 shrink-0 text-ink-muted sm:block" />
+      <ChevronRight aria-hidden className="hidden size-5 shrink-0 text-white/40 sm:block" />
     </li>
   );
 }
