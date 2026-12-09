@@ -263,9 +263,11 @@ def to_result(analysis: Analysis) -> ResultOut:
         risk = RiskOut(
             level=analysis.risk_level, score=analysis.risk_score,
             model_score=decision.get("modelScore"), threshold=decision.get("threshold"),
-            summary=("Dört modülün özellikleri XGBoost modeliyle değerlendirildi. "
-                     "Bu sonuç arşiv örneklerinden öğrenilen örüntülere dayanır; kesin güvenlik garantisi değildir.")
-                    if decision.get("state") == "completed" else None,
+            summary=decision.get("summary") or (
+                "Dört modülün özellikleri XGBoost modeliyle değerlendirildi. "
+                "Bu sonuç arşiv örneklerinden öğrenilen örüntülere dayanır; kesin güvenlik garantisi değildir."
+                if decision.get("state") == "completed" else None
+            ),
         )
 
     failure = None

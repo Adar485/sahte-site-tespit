@@ -58,7 +58,50 @@ def test_ineligible_capture_never_invokes_model(change, monkeypatch):
     if change == "quality": row.capture.details["contentReviewFlags"] = ["error_page_text"]
     monkeypatch.setattr(classifier, "_predictor", lambda _: pytest.fail("Model must not run"))
     classifier.apply_decision(row, row.capture)
+    assert (row.risk_level, row.risk_score, row.model_version) == ("high", 95, "Kural-On-Filtre")
+
+
+@pytest.mark.parametrize(
+    ("http_status", "signals"),
+    [(403, {"httpError": True}), (429, {"httpError": True}), (200, {"captcha": True})],
+)
+def test_trusted_domain_waf_block_gets_low_risk_and_warning(http_status, signals):
+    row = record()
+    row.submitted_url = row.capture.requested_url = "https://www.google.com/"
+    row.capture.http_status = http_status
+    row.capture.details["signals"] = signals
+
+    classifier.apply_decision(row, row.capture)
+
+    assert (row.risk_level, row.risk_score, row.model_version) == ("low", 0, "WAF-Bot-Korumasi")
+    assert row.capture.details["classifier"]["summary"] == (
+        "Arka plan tarayıcımız bot olarak algılandığı için hedef sitenin güvenlik duvarını "
+        "geçemedik; ancak alan adı bilinen resmi platformlar arasında yer almaktadır."
+    )
+
+
+def test_trusted_dns_failure_is_not_marked_fake():
+    row = record()
+    row.submitted_url = row.capture.requested_url = "https://google.com/"
+    row.capture.status = "failed"
+    row.capture.error_code = "dns_error"
+
+    classifier.apply_decision(row, row.capture)
+
     assert row.risk_level is row.risk_score is row.model_version is None
+
+
+def test_parked_redirect_gets_high_rule_verdict():
+    row = record()
+    row.capture.final_url = "https://sedo.com/"
+
+    classifier.apply_decision(row, row.capture)
+
+    assert (row.risk_level, row.risk_score, row.model_version) == ("high", 95, "Kural-On-Filtre")
+    assert row.capture.details["classifier"]["summary"] == (
+        "Alan adı DNS üzerinde çözümlenemedi, park sayfasına yönlendirildi veya doğrulanamadığı için "
+        "kural motoru tarafından doğrudan Sahte olarak işaretlendi."
+    )
 
 
 def test_missing_module_and_wrong_embedding_rejected(monkeypatch):
@@ -76,7 +119,8 @@ def test_model_errors_leave_partial_without_exposing_internals(monkeypatch):
     def broken(_): raise RuntimeError("INTERNAL_SECRET")
     monkeypatch.setattr(classifier, "_predictor", broken)
     classifier.apply_decision(row, row.capture)
-    assert row.status == "partial" and row.risk_score is None
+    assert row.status == "partial" and row.risk_score == 95
+    assert row.model_version == "Kural-On-Filtre"
     assert "INTERNAL_SECRET" not in json.dumps(row.capture.details)
 
 

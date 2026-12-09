@@ -1,0 +1,7 @@
+**/venv
+**/__pycache__
+**/node_modules
+frontend
+backend/.env
+backend/var/captures
+.git
