@@ -8,10 +8,30 @@ from pathlib import Path
 
 from app.core.config import BACKEND_DIR, get_settings
 from app.ml.features import build_features, feature_names, schema_hash, schema_manifest
+from app.services.url_inspection.parsing import InvalidUrl, parse_url
 
 logger = logging.getLogger(__name__)
 PROFILE = "phish360-1280x960-archived-static-text-v1"
 TEXT_POLICY = "archive-static-text-500000-v1"
+TRUSTED_DOMAINS = frozenset({
+    "google.com", "x.com", "twitter.com", "youtube.com", "instagram.com", "facebook.com",
+    "linkedin.com", "apple.com", "microsoft.com", "github.com", "amazon.com", "netflix.com",
+    "trendyol.com", "hepsiburada.com", "sahibinden.com", "turkiye.gov.tr", "ziraatbank.com.tr",
+    "garantibbva.com.tr", "isbank.com.tr", "akbank.com", "yapikredi.com.tr", "vakifbank.com.tr",
+    "halkbank.com.tr", "enpara.com", "papara.com", "turkcell.com.tr", "vodafone.com.tr",
+    "turktelekom.com.tr",
+})
+PARKING_DOMAINS = frozenset({
+    "hugedomains.com", "sedo.com", "dan.com", "afternic.com", "godaddy.com", "namecheap.com",
+})
+WAF_MESSAGE = (
+    "Arka plan tarayıcımız bot olarak algılandığı için hedef sitenin güvenlik duvarını "
+    "geçemedik; ancak alan adı bilinen resmi platformlar arasında yer almaktadır."
+)
+UNVERIFIED_MESSAGE = (
+    "Alan adı DNS üzerinde çözümlenemedi, park sayfasına yönlendirildi veya doğrulanamadığı için "
+    "kural motoru tarafından doğrudan Sahte olarak işaretlendi."
+)
 
 
 def _json(path):
@@ -99,13 +119,97 @@ def assess(analysis, capture):
         return {"state": "unavailable", "reason": "model_unavailable"}
 
 
+def _domain(url):
+    if not url:
+        return None
+    try:
+        parsed = parse_url(url)
+    except InvalidUrl:
+        return None
+    if parsed.host_type != "domain":
+        return None
+    return parsed.unicode_registered_domain or parsed.unicode_hostname
+
+
+def _capture_domains(analysis, capture):
+    requested = _domain(analysis.submitted_url)
+    final_url = capture.final_url
+    if not final_url:
+        redirects = (capture.details or {}).get("redirectChain") or []
+        final_url = redirects[-1] if redirects else None
+    return requested, _domain(final_url), final_url
+
+
+def _is_waf_blocked(analysis, capture):
+    details = capture.details or {}
+    signals = details.get("signals") or {}
+    flags = set(details.get("contentReviewFlags") or [])
+    if capture.http_status in (403, 429) or signals.get("captcha") or flags.intersection({
+        "challenge_page_text", "short_page_with_challenge_markup",
+    }):
+        return True
+
+    text = " ".join(
+        str(value)
+        for value in [details.get("title", "")]
+        + [
+            (row.features or {}).get(key, "")
+            for row in analysis.modules
+            for key in ("excerpt", "title")
+        ]
+    ).casefold()
+    markers = ("just a moment", "bir dakika lütfen", "checking your browser", "captcha")
+    if any(marker in text for marker in markers):
+        return True
+    return "cloudflare" in text and capture.status != "completed"
+
+
+def _rule_decision(analysis, capture):
+    details = capture.details or {}
+    requested, final, _ = _capture_domains(analysis, capture)
+    trusted = {requested, final} - {None}
+    trusted_site = bool(trusted) and trusted.issubset(TRUSTED_DOMAINS)
+    error_message = (capture.error_message or "").casefold()
+    dns_failure = capture.error_code == "dns_error" or any(
+        marker in error_message for marker in ("alan adı çözümlenemedi", "err_name_not_resolved", "getaddrinfo failed")
+    )
+    if dns_failure and not trusted_site:
+        return "high", 95, "Kural-On-Filtre", UNVERIFIED_MESSAGE
+
+    parked_redirect = final in PARKING_DOMAINS and final != requested
+    parked_content = "parked_or_suspended_text" in (details.get("contentReviewFlags") or [])
+    if not trusted_site and (parked_redirect or parked_content):
+        return "high", 95, "Kural-On-Filtre", UNVERIFIED_MESSAGE
+
+    if trusted_site and _is_waf_blocked(analysis, capture):
+        return "low", 0, "WAF-Bot-Korumasi", WAF_MESSAGE
+    return None
+
+
 def apply_decision(analysis, capture):
-    decision = assess(analysis, capture)
+    rule = _rule_decision(analysis, capture)
+    decision = (
+        {"state": "rule_based", "level": rule[0], "score": rule[1],
+         "modelVersion": rule[2], "summary": rule[3]}
+        if rule else assess(analysis, capture)
+    )
+    if decision["state"] != "completed" and rule is None:
+        requested, final, _ = _capture_domains(analysis, capture)
+        trusted = {requested, final} - {None}
+        submitted = _domain(analysis.submitted_url)
+        if submitted and not trusted.issubset(TRUSTED_DOMAINS):
+            decision = {
+                "state": "rule_based", "level": "high", "score": 95,
+                "modelVersion": "Kural-On-Filtre", "summary": UNVERIFIED_MESSAGE,
+            }
     # One transaction persists module data, decision provenance and parent result.
     capture.details = {**(capture.details or {}), "classifier": decision}
     analysis.risk_level = analysis.risk_score = analysis.model_version = None
     if decision["state"] == "completed":
         analysis.status = "completed"
         analysis.analysis_mode = "full"
+        analysis.risk_level, analysis.risk_score = decision["level"], decision["score"]
+        analysis.model_version = decision["modelVersion"]
+    elif decision["state"] == "rule_based":
         analysis.risk_level, analysis.risk_score = decision["level"], decision["score"]
         analysis.model_version = decision["modelVersion"]

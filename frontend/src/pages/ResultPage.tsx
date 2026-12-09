@@ -147,7 +147,13 @@ function ResultView({ result }: { result: AnalysisResult }) {
                 { label: 'URL', ok: result.modules.url.status === 'completed' },
                 { label: 'Sayfa', ok: Boolean(result.capture && result.capture.status !== 'failed') },
                 { label: 'İçerik', ok: result.modules.visual.status === 'completed' || result.modules.text.status === 'completed' || result.modules.html.status === 'completed' },
-                { label: 'Karar', ok: result.risk !== null || result.status === 'completed' },
+                {
+                  label: 'Karar',
+                  ok: result.risk !== null
+                    || result.modelVersion === 'WAF-Bot-Korumasi'
+                    || result.modelVersion === 'Kural-On-Filtre'
+                    || result.status === 'completed',
+                },
               ].map((step, idx, arr) => (
                 <li key={step.label} className="flex items-center gap-1.5">
                   <span

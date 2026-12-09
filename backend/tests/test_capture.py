@@ -317,7 +317,8 @@ def test_submission_capture_files_and_database_agree(web, stack):
     assert (accepted["state"], accepted["status"]) == ("running", "running")
     result = job["result"]
     assert (job["state"], result["status"], result["analysisMode"]) == ("done", "partial", "url_only")
-    assert result["risk"] is result["modelVersion"] is result["failure"] is None
+    assert result["risk"]["level"] == "high" and result["risk"]["score"] == 95
+    assert result["modelVersion"] == "Kural-On-Filtre" and result["failure"] is None
     assert result["finalUrl"] == web.url("/landing?x=1")
     assert result["modules"]["url"]["status"] == "completed" and result["modules"]["url"]["data"]
     assert {result["modules"][name]["status"] for name in ("visual", "text", "html")} == {"skipped"}
@@ -343,7 +344,7 @@ def test_submission_capture_files_and_database_agree(web, stack):
     assert client.get(f"/api/captures/{capture['id']}/page.html").status_code == 404
 
     history = client.get("/api/history").json()["items"][0]
-    assert (history["status"], history["riskLevel"], history["finalUrl"]) == ("partial", None, result["finalUrl"])
+    assert (history["status"], history["riskLevel"], history["finalUrl"]) == ("partial", "high", result["finalUrl"])
 
     # A file removed from disk is no longer reported as available.
     (store.root / accepted["id"] / capture["id"] / "screenshot.png").unlink()
@@ -361,7 +362,12 @@ def test_failed_capture_keeps_url_results(web, stack, target, code):
     client, sessions, store, _ = stack
     _, job = submit(stack, target)
     result = job["result"]
-    assert result["status"] == "partial" and result["risk"] is None and result["finalUrl"] is None
+    assert result["status"] == "partial" and result["finalUrl"] is None
+    if code == "dns_error":
+        assert result["risk"]["level"] == "high" and result["risk"]["score"] == 95
+        assert result["modelVersion"] == "Kural-On-Filtre"
+    else:
+        assert result["risk"] is None and result["modelVersion"] is None
     assert result["modules"]["url"]["status"] == "completed" and result["modules"]["url"]["data"]["features"]
     capture = result["capture"]
     assert (capture["status"], capture["error"]["code"], capture["screenshotUrl"], capture["textPreview"]) == ("failed", code, None, None)

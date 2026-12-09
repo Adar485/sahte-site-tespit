@@ -1,8 +1,8 @@
-import { CircleDashed, Lightbulb } from 'lucide-react';
+import { CircleDashed, Lightbulb, ShieldAlert } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { DEFAULT_RECOMMENDATIONS, MODULE_ORDER, RISK_LABELS } from '../../lib/labels';
 import type { AnalysisResult, RiskAssessment, RiskLevel } from '../../types/analysis';
-import { TONE_STYLES } from '../risk';
+import { RiskTag, TONE_STYLES } from '../risk';
 import { Eyebrow } from '../ui';
 
 const RiskCore3DCanvas = lazy(() =>
@@ -78,26 +78,41 @@ export function partialNote(result: AnalysisResult): string | null {
 
 export function RiskVerdict({ result, risk }: { result: AnalysisResult; risk: RiskAssessment }) {
   const style = TONE_STYLES[risk.level];
-  const Icon = style.icon;
+  const wafBlocked = result.modelVersion === 'WAF-Bot-Korumasi';
+  const highRisk = risk.level === 'high' || result.modelVersion === 'Kural-On-Filtre';
+  const Icon = wafBlocked ? ShieldAlert : style.icon;
   const partial = partialNote(result);
 
   return (
     <section
       aria-labelledby="genel-sonuc"
-      className={`overflow-hidden rounded-2xl border bg-white/[0.045] backdrop-blur-2xl shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)] ${style.border}`}
+      className={`overflow-hidden rounded-2xl border bg-white/[0.045] backdrop-blur-2xl shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)] ${wafBlocked ? 'border-sky-400/35' : style.border}`}
     >
-      <div className={`h-1.5 ${style.bright}`} aria-hidden />
+      <div className={`h-1.5 ${wafBlocked ? 'bg-linear-to-r from-sky-400 via-amber-300 to-sky-400' : style.bright}`} aria-hidden />
       <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_330px] lg:gap-10">
         <div>
           <Eyebrow>Genel değerlendirme</Eyebrow>
           <div className="mt-3 flex items-start gap-4">
-            <span className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl ${style.soft} ${style.text}`}>
+            <span className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl ${
+              wafBlocked ? 'border border-sky-400/30 bg-sky-500/15 text-amber-200' : `${style.soft} ${style.text}`
+            }`}>
               <Icon aria-hidden className="size-8" strokeWidth={2} />
             </span>
             <div className="min-w-0">
-              <h1 id="genel-sonuc" className={`text-[28px] font-extrabold leading-tight tracking-[-0.02em] sm:text-4xl ${style.text}`}>
-                {RISK_LABELS[risk.level]}
+              <h1 id="genel-sonuc" className={`text-[28px] font-extrabold leading-tight tracking-[-0.02em] sm:text-4xl ${
+                wafBlocked ? 'text-amber-200' : style.text
+              }`}>
+                {wafBlocked
+                  ? 'Güvenlik Duvarı Geçilemedi (Bot Koruması)'
+                  : highRisk ? 'Sahte Site (Yüksek Risk)' : RISK_LABELS[risk.level]}
               </h1>
+              {wafBlocked && (
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-sky-400/35 bg-sky-500/15 px-2 py-1 text-[13px] font-semibold text-sky-200">
+                  <ShieldAlert aria-hidden className="size-4" />
+                  WAF / CAPTCHA
+                </span>
+              )}
+              {highRisk && <RiskTag tone="high" className="mt-2" />}
               {partial && (
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[13px] font-semibold text-white/80">
                   <CircleDashed aria-hidden className="size-4" />

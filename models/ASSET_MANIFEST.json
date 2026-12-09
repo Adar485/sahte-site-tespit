@@ -1,0 +1,96 @@
+{
+  "dinov2-small": {
+    "config.json": {
+      "bytes": 547,
+      "sha256": "1809f83e3bdb1609a501a610ad4a742f4fd8ae44d72ca4aa0df52d1f2ac8628d"
+    },
+    "download_info.json": {
+      "bytes": 1164,
+      "sha256": "5c3271a48395c24b653b864cc16685d9b9400557492d3a33972350e6b9e9d743"
+    },
+    "LICENSE.txt": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "model.safetensors": {
+      "bytes": 88249960,
+      "sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1"
+    },
+    "MODEL_CARD.md": {
+      "bytes": 3033,
+      "sha256": "4c20dca454a8e5c670e8de5c7e6040f512aeca5438516f7623eedc4e3b00599c"
+    },
+    "preprocessor_config.json": {
+      "bytes": 436,
+      "sha256": "14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828"
+    },
+    "SOURCE.md": {
+      "bytes": 323,
+      "sha256": "a8fc7dd6cf336ebf91f66c0cafc54c925e996949271f01a3d0584f6dc87fdcf6"
+    }
+  },
+  "text-minilm": {
+    "1_Pooling/config.json": {
+      "bytes": 190,
+      "sha256": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23"
+    },
+    "config.json": {
+      "bytes": 645,
+      "sha256": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e"
+    },
+    "download_info.json": {
+      "bytes": 2305,
+      "sha256": "5e02f773789da3c15a5960056e2c7217760307606818cddea5cc133755bb0bb0"
+    },
+    "LICENSE.txt": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "model.safetensors": {
+      "bytes": 470641600,
+      "sha256": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b"
+    },
+    "MODEL_CARD.md": {
+      "bytes": 3888,
+      "sha256": "1e98ea05b0de579fcaad3d625b62ea55647142ed674d5f5ebf1440e4bbbb6f23"
+    },
+    "sentence_bert_config.json": {
+      "bytes": 53,
+      "sha256": "70f4448f31320443fe3557cacea5abf2dcc4915dda8c80646bec9f3bb0aa5a1f"
+    },
+    "SOURCE.md": {
+      "bytes": 361,
+      "sha256": "480e23459b9402aa969c70370aceb5266616733aa14388d9752b94fc0cc30f3c"
+    },
+    "special_tokens_map.json": {
+      "bytes": 239,
+      "sha256": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d"
+    },
+    "tokenizer.json": {
+      "bytes": 9081518,
+      "sha256": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8"
+    },
+    "tokenizer_config.json": {
+      "bytes": 526,
+      "sha256": "5036ea374ffedd706e3bef33e2e0d6953cb868ef8a490e76e32ba0faa37a6b9b"
+    }
+  },
+  "phishing-xgboost": {
+    "evaluation.json": {
+      "bytes": 2711,
+      "sha256": "61e105bdac81579577e47d6bcf74d48fc10df445277ff4ae678b2072bd2bafef"
+    },
+    "manifest.json": {
+      "bytes": 681,
+      "sha256": "8430e12c623bf2b28fea9ea76c8e696c10f169b7ed3b3dcfce9713890dbbd208"
+    },
+    "model.json": {
+      "bytes": 415733,
+      "sha256": "ee0050e0b90341dd2ed856eacddc182ca79ecc4e8a7784b91283628cb2873bde"
+    },
+    "schema.json": {
+      "bytes": 23746,
+      "sha256": "43453c481d274862ac4f2ace11c97769dfb50b911755a72e881fc31ef8560b99"
+    }
+  }
+}
